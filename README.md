@@ -1,16 +1,27 @@
-# <Agent ID> · <Agent name>
+# SMB-08 · Returns & RTO Agent
 
-> One line: what this agent does and who it helps.
+Handles return and exchange requests end to end, and confirms COD orders before they ship, so D2C brands lose less money to RTO.
 
-Built in the **Ziro.digital 20-Day Agent Internship**.
+Built in the Ziro.digital 20-Day Agent Internship.
 
 ## Who uses it
-<Who the users are and the problem they face today. Full detail in PROBLEM.md.>
+
+- **Operations executive**: handles return and exchange requests every day, mostly by hand over WhatsApp.
+- **D2C founder**: approves refunds and policy exceptions.
+
+**The pain:** D2C brands lose 15-30% of Cash-on-Delivery (COD) orders to RTO (Return to Origin): the customer refuses the parcel or can't be reached, and the brand pays shipping both ways. Returns are slow because every one is checked by hand.
 
 ## What it does
-- <Thing 1>
-- <Thing 2>
-- <Thing 3>
+
+- **Checks return eligibility:** looks up the order and checks it against the return policy (return window, non-returnable categories like innerwear and cosmetics, exchange rules).
+- **Collects proof:** asks the customer for photos of the product before a return goes ahead.
+- **Books the reverse pickup after a human "yes":** refunds, policy exceptions and outgoing messages wait for approval from the founder or ops executive.
+- **Confirms COD orders:** messages customers on new COD orders and marks each one confirmed, cancelled or unreachable, which cuts RTO.
+
+## How it works
+
+_Coming on Day 5 with DESIGN.md: the graph diagram, state, tools and approval steps._
+
 
 ## How it works
 <Short explanation + the graph diagram from DESIGN.md.>
@@ -59,3 +70,27 @@ Live demo: <link> · Demo video: <link>
 ## Rules
 - Never commit `.env`, API keys or real people's data.
 - Risky actions (messages, payments) wait for a human "yes".
+
+# SMB-08 · Returns & RTO Agent
+
+Handles return and exchange requests end to end, and confirms COD orders before they ship, so D2C brands lose less money to RTO.
+
+Built in the Ziro.digital 20-Day Agent Internship.
+
+## Who uses it
+
+- **Operations executive**: handles return and exchange requests every day, mostly by hand over WhatsApp.
+- **D2C founder**: approves refunds and policy exceptions.
+
+**The pain:** D2C brands lose 15-30% of Cash-on-Delivery (COD) orders to RTO (Return to Origin): the customer refuses the parcel or can't be reached, and the brand pays shipping both ways. Returns are slow because every one is checked by hand.
+
+## What it does
+
+- **Checks return eligibility:** looks up the order and checks it against the return policy (return window, non-returnable categories like innerwear and cosmetics, exchange rules).
+- **Collects proof:** asks the customer for photos of the product before a return goes ahead.
+- **Books the reverse pickup after a human "yes":** refunds, policy exceptions and outgoing messages wait for approval from the founder or ops executive.
+- **Confirms COD orders:** messages customers on new COD orders and marks each one confirmed, cancelled or unreachable, which cuts RTO.
+
+## How it works
+
+_Coming on Day 5 with DESIGN.md: the graph diagram, state, tools and approval steps._
