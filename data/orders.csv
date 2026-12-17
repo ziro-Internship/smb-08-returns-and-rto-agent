@@ -1,0 +1,201 @@
+order_id,customer_name,customer_phone,pincode,city,city_tier,address,payment_mode,category,product_name,price_inr,order_date,delivery_date,order_status
+ORD-10001,Aryan Maharaj,+91-9999900001,500032,Hyderabad,1,"799, Nayar Marg",Prepaid,apparel,Printed Saree,1549,2026-11-24,2026-11-30,delivered
+ORD-10002,Udant Dewan,+91-9999900002,560034,Bengaluru,1,"52, Kala Chowk",COD,apparel,"Cotton Kurta, M",1499,2026-11-25,2026-11-28,delivered
+ORD-10003,Gagan Sami,+91-9999900003,500032,Hyderabad,1,"H.No. 54, Majumdar",Prepaid,apparel,"Linen Shirt, L",1049,2026-12-09,2026-12-13,delivered
+ORD-10004,Ayushman Chander,+91-9999900004,110017,Delhi,1,"31/36, Khosla Chowk",COD,apparel,"Denim Jeans, S",2449,2026-11-24,,rto
+ORD-10005,Viraj Tiwari,+91-9999900005,274001,Deoria,3,"77/014, Ravel Ganj",COD,home,Ceramic Dinner Set,3599,2026-11-29,,rto
+ORD-10006,Rushil Saini,+91-9999900006,226010,Lucknow,2,"H.No. 95, Wali Chowk",Prepaid,cosmetics,Kajal + Lipstick Combo,399,2026-12-05,2026-12-09,delivered
+ORD-10007,Saumya Mall,+91-9999900007,700091,Kolkata,1,"85, Setty Path",Prepaid,home,Table Lamp,1649,2026-11-27,2026-11-30,delivered
+ORD-10008,Nathaniel Sami,+91-9999900008,411014,Pune,1,"H.No. 43, Hans Zila",COD,apparel,Printed Saree,1999,2026-11-26,2026-11-28,delivered
+ORD-10009,Arunima Dugal,+91-9999900009,682024,Kochi,2,"H.No. 823, Sule Ganj",COD,apparel,"Denim Jeans, M",1199,2026-11-27,2026-12-02,delivered
+ORD-10010,Gayathri Chaudry,+91-9999900010,380015,Ahmedabad,1,"98/941, Minhas Ganj",Prepaid,footwear,Sneakers,2549,2026-11-29,2026-12-05,delivered
+ORD-10011,Lajita Chatterjee,+91-9999900011,600040,Chennai,1,"H.No. 24, Walla Nagar",COD,apparel,"Cotton Kurta, S",1849,2026-12-13,,shipped
+ORD-10012,Hemangini Lalla,+91-9999900012,452010,Indore,2,"H.No. 00, Master Circle",COD,footwear,Kolhapuri Chappal,1149,2026-11-30,,rto
+ORD-10013,Tripti Yadav,+91-9999900013,302017,Jaipur,2,"71/094, Srinivas Chowk",Prepaid,apparel,"Denim Jeans, XL",1799,2026-12-12,2026-12-16,delivered
+ORD-10014,Kritika Brar,+91-9999900014,110017,Delhi,1,"H.No. 20, Sridhar Road",Prepaid,apparel,Printed Saree,2449,2026-12-13,,shipped
+ORD-10015,Janaki Handa,+91-9999900015,845401,Motihari,3,"H.No. 671, Bera",Prepaid,footwear,Kolhapuri Chappal,649,2026-12-17,,confirmed
+ORD-10016,Chakradev Kari,+91-9999900016,226010,Lucknow,2,"941, Dani Ganj",COD,apparel,"Cotton Kurta, S",1999,2026-11-24,,rto
+ORD-10017,Fariq Kaul,+91-9999900017,495001,Bilaspur,3,"99/38, Seshadri Marg",COD,footwear,Kolhapuri Chappal,1299,2026-12-01,2026-12-04,delivered
+ORD-10018,Lajita Mall,+91-9999900018,700091,Kolkata,1,"H.No. 96, Bhasin Road",Prepaid,apparel,"Denim Jeans, XL",1349,2026-11-19,2026-11-21,delivered
+ORD-10019,Janya Gaba,+91-9999900019,331001,Churu,3,"341, Khatri Street",COD,footwear,Running Shoes,1649,2026-12-15,,shipped
+ORD-10020,Isha Kadakia,+91-9999900020,682024,Kochi,2,"12/06, Singhal Chowk",COD,apparel,"Linen Shirt, M",1799,2026-11-30,2026-12-06,delivered
+ORD-10021,Ekbal Garg,+91-9999900021,641012,Coimbatore,2,"H.No. 344, Bobal Chowk",COD,apparel,"Linen Shirt, L",1949,2026-12-04,2026-12-06,delivered
+ORD-10022,Nihal Shere,+91-9999900022,560034,Bengaluru,1,"H.No. 93, Contractor Marg",COD,apparel,"Cotton Kurta, M",1049,2026-12-11,2026-12-16,delivered
+ORD-10023,Anamika Kanda,+91-9999900023,400053,Mumbai,1,"24/210, Mohanty Street",COD,cosmetics,Sunscreen SPF 50,749,2026-12-14,,shipped
+ORD-10024,Daksh Karnik,+91-9999900024,380015,Ahmedabad,1,"17, Rau Road",COD,footwear,Running Shoes,2699,2026-11-20,,rto
+ORD-10025,Tripti Yadav,+91-9999900013,800001,Patna,2,"87/71, Baral",COD,home,Table Lamp,1099,2026-11-22,2026-11-25,delivered
+ORD-10026,Dominic Kakar,+91-9999900026,331001,Churu,3,"59/401, Bail Ganj",Prepaid,apparel,"Denim Jeans, S",1899,2026-12-16,,confirmed
+ORD-10027,Simon Tata,+91-9999900027,845401,Motihari,3,"02/78, Mall Chowk",COD,cosmetics,Kajal + Lipstick Combo,599,2026-11-20,2026-11-23,delivered
+ORD-10028,Tara Dhar,+91-9999900028,380015,Ahmedabad,1,"67/17, Rege Path",COD,apparel,"Cotton Kurta, XL",1099,2026-11-26,2026-11-30,delivered
+ORD-10029,Liam Koshy,+91-9999900029,302017,Jaipur,2,"H.No. 12, Sabharwal Path",COD,home,Ceramic Dinner Set,1499,2026-12-03,2026-12-05,delivered
+ORD-10030,Priya Rastogi,+91-9999900030,110017,Delhi,1,"H.No. 68, Sha Nagar",COD,apparel,"Denim Jeans, M",1349,2026-11-18,,rto
+ORD-10031,Theodore Devi,+91-9999900031,274001,Deoria,3,"H.No. 45, Raval Zila",Prepaid,home,Table Lamp,1649,2026-12-01,,rto
+ORD-10032,Gavin Batta,+91-9999900032,600040,Chennai,1,"87/603, Pathak Circle",COD,cosmetics,Sunscreen SPF 50,599,2026-11-30,2026-12-03,delivered
+ORD-10033,Michael Dutta,+91-9999900033,302017,Jaipur,2,"70/348, Mani Street",COD,apparel,"Cotton Kurta, S",1299,2026-11-27,2026-11-29,delivered
+ORD-10034,Devansh Rajan,+91-9999900034,302017,Jaipur,2,"71/093, Mukhopadhyay Street",COD,footwear,Sneakers,1749,2026-12-04,,rto
+ORD-10035,Upadhriti Wadhwa,+91-9999900035,331001,Churu,3,"61/31, Dalal Chowk",COD,footwear,Running Shoes,2599,2026-12-08,2026-12-10,delivered
+ORD-10036,Advay Contractor,+91-9999900036,110017,Delhi,1,"48, Sagar Road",COD,footwear,Kolhapuri Chappal,1249,2026-11-28,2026-12-01,delivered
+ORD-10037,Harini Choudhury,+91-9999900037,411014,Pune,1,"37, Dhillon Circle",Prepaid,apparel,"Denim Jeans, XL",1399,2026-11-22,2026-11-25,delivered
+ORD-10038,Radhika Dugar,+91-9999900038,452010,Indore,2,"982, Majumdar Zila",Prepaid,cosmetics,Kajal + Lipstick Combo,549,2026-12-11,2026-12-16,delivered
+ORD-10039,Aarush Lall,+91-9999900039,380015,Ahmedabad,1,"H.No. 84, Mandal Nagar",COD,home,Ceramic Dinner Set,3949,2026-12-07,,rto
+ORD-10040,Yashica Cherian,+91-9999900040,452010,Indore,2,"97/27, Sule Circle",Prepaid,innerwear,"Sports Bra, S",699,2026-12-14,,shipped
+ORD-10041,Yashica Issac,+91-9999900041,302017,Jaipur,2,"H.No. 88, Shah Marg",COD,footwear,Kolhapuri Chappal,649,2026-11-24,2026-11-30,delivered
+ORD-10042,Kashvi Edwin,+91-9999900042,302017,Jaipur,2,"396, Roy Ganj",COD,footwear,Sneakers,2449,2026-11-18,2026-11-21,delivered
+ORD-10043,Ekiya Suresh,+91-9999900043,682024,Kochi,2,"H.No. 76, Doshi Marg",Prepaid,home,Cotton Bedsheet Set,1449,2026-11-24,2026-11-30,delivered
+ORD-10044,Isaac Patil,+91-9999900044,854301,Purnia,3,"H.No. 289, Chaudhry Path",COD,apparel,"Linen Shirt, XL",1799,2026-11-26,,rto
+ORD-10045,Wriddhish Bhardwaj,+91-9999900045,500032,Hyderabad,1,"H.No. 870, Rout Street",COD,apparel,"Denim Jeans, XL",2249,2026-12-03,2026-12-08,delivered
+ORD-10046,Farhan Chada,+91-9999900046,411014,Pune,1,"H.No. 745, Rao",Prepaid,apparel,"Denim Jeans, S",2049,2026-11-21,2026-11-24,delivered
+ORD-10047,Ekapad Walia,+91-9999900047,600040,Chennai,1,"H.No. 86, Sura Path",COD,apparel,"Linen Shirt, S",1999,2026-12-03,2026-12-06,delivered
+ORD-10048,Kabir Soman,+91-9999900048,380015,Ahmedabad,1,"13/43, Saraf Zila",COD,home,Cotton Bedsheet Set,1699,2026-11-23,2026-11-29,delivered
+ORD-10049,Chakradev Kari,+91-9999900016,110017,Delhi,1,"17/240, Nair Nagar",COD,innerwear,"Sports Bra, XL",899,2026-11-28,2026-12-03,delivered
+ORD-10050,Siddharth Zacharia,+91-9999900050,520010,Vijayawada,2,"H.No. 55, Dhingra Marg",COD,innerwear,"Sports Bra, XL",649,2026-11-27,2026-12-01,delivered
+ORD-10051,Devika Rastogi,+91-9999900051,274001,Deoria,3,"69/22, Brar Street",COD,apparel,"Linen Shirt, M",1749,2026-11-25,2026-11-29,delivered
+ORD-10052,Raksha Varughese,+91-9999900052,641012,Coimbatore,2,"37/92, Shenoy Ganj",COD,innerwear,Cotton Briefs Pack of 3,399,2026-11-20,2026-11-25,delivered
+ORD-10053,Jai Kota,+91-9999900053,452010,Indore,2,"40, Mani Chowk",Prepaid,cosmetics,Face Serum 30ml,849,2026-11-30,2026-12-06,delivered
+ORD-10054,Devansh Nigam,+91-9999900054,520010,Vijayawada,2,"H.No. 759, Samra Road",COD,apparel,"Linen Shirt, M",1849,2026-11-21,,rto
+ORD-10055,Victor Kannan,+91-9999900055,331001,Churu,3,"43, Subramanian Marg",COD,apparel,"Linen Shirt, M",1499,2026-11-20,,rto
+ORD-10056,Ekavir Bhargava,+91-9999900056,682024,Kochi,2,"695, Merchant",Prepaid,apparel,"Linen Shirt, L",1749,2026-11-21,2026-11-23,delivered
+ORD-10057,Anamika Kanda,+91-9999900023,400053,Mumbai,1,"H.No. 640, Bawa",Prepaid,home,Cotton Bedsheet Set,1949,2026-11-17,2026-11-19,delivered
+ORD-10058,Ekavir Varkey,+91-9999900058,495001,Bilaspur,3,"H.No. 39, Kanda Path",COD,cosmetics,Face Serum 30ml,649,2026-11-25,2026-12-01,delivered
+ORD-10059,Arya Sunder,+91-9999900059,226010,Lucknow,2,"42/10, Sastry Road",COD,apparel,"Denim Jeans, XL",1899,2026-12-05,,rto
+ORD-10060,Kevin Solanki,+91-9999900060,110017,Delhi,1,"52/14, Sagar Path",Prepaid,apparel,"Cotton Kurta, S",899,2026-12-06,2026-12-10,delivered
+ORD-10061,Urvashi Ray,+91-9999900061,641012,Coimbatore,2,"285, Thaker Circle",Prepaid,apparel,"Denim Jeans, XL",2149,2026-11-25,2026-11-28,delivered
+ORD-10062,Girindra Chatterjee,+91-9999900062,413512,Latur,3,"474, Contractor Path",Prepaid,footwear,Kolhapuri Chappal,799,2026-12-03,2026-12-09,delivered
+ORD-10063,Irya Sampath,+91-9999900063,400053,Mumbai,1,"H.No. 236, Pau Circle",COD,footwear,Kolhapuri Chappal,949,2026-11-29,2026-12-01,delivered
+ORD-10064,Unni Bhagat,+91-9999900064,700091,Kolkata,1,"04, Dasgupta Circle",COD,apparel,"Denim Jeans, L",2499,2026-11-30,,cancelled
+ORD-10065,Darsh Rau,+91-9999900065,641012,Coimbatore,2,"H.No. 49, Prabhu Marg",COD,innerwear,"Sports Bra, XL",649,2026-12-03,,rto
+ORD-10066,Ikbal Kothari,+91-9999900066,495001,Bilaspur,3,"37/098, Kant Path",COD,footwear,Sneakers,2399,2026-12-06,2026-12-10,delivered
+ORD-10067,Ranveer Yadav,+91-9999900067,302017,Jaipur,2,"74/612, Barad Nagar",COD,home,Ceramic Dinner Set,4499,2026-12-14,,shipped
+ORD-10068,Logan Sami,+91-9999900068,700091,Kolkata,1,"11, Yogi Ganj",Prepaid,apparel,"Denim Jeans, S",1549,2026-11-21,2026-11-24,delivered
+ORD-10069,Arya Shere,+91-9999900069,000000,Deoria,3,Near bus stand,COD,cosmetics,Sunscreen SPF 50,699,2026-12-08,,rto
+ORD-10070,Faqid Savant,+91-9999900070,12345,Lucknow,2,Near bus stand,COD,apparel,"Cotton Kurta, L",899,2026-11-17,,rto
+ORD-10071,Chandresh Zachariah,+91-9999900071,631502,Kanchipuram,3,"75, Saini Circle",Prepaid,apparel,"Denim Jeans, S",1949,2026-12-10,2026-12-15,delivered
+ORD-10072,Girik Khalsa,+91-9999900072,845401,Motihari,3,"17, Reddy",COD,cosmetics,Face Serum 30ml,549,2026-11-20,2026-11-26,delivered
+ORD-10073,Niharika Sunder,+91-9999900073,700091,Kolkata,1,"H.No. 537, Keer Chowk",Prepaid,apparel,"Cotton Kurta, M",1049,2026-12-10,2026-12-12,delivered
+ORD-10074,Ekavir Varkey,+91-9999900058,520010,Vijayawada,2,"H.No. 585, Rao Nagar",COD,apparel,"Denim Jeans, XL",2449,2026-12-15,,shipped
+ORD-10075,Nitesh Raghavan,+91-9999900075,331001,Churu,3,"171, Bail Ganj",Prepaid,cosmetics,Face Serum 30ml,849,2026-12-14,,shipped
+ORD-10076,Madhavi Lanka,+91-9999900076,600040,Chennai,1,"H.No. 32, Jha",COD,apparel,"Denim Jeans, L",2499,2026-12-03,2026-12-08,delivered
+ORD-10077,Bhavika Sampath,+91-9999900077,800001,Patna,2,"39/33, Divan Path",COD,apparel,"Linen Shirt, L",1949,2026-11-28,,rto
+ORD-10078,Mohammed Gupta,+91-9999900078,500032,Hyderabad,1,"H.No. 22, Krishna Circle",Prepaid,home,Ceramic Dinner Set,2999,2026-11-29,2026-12-02,delivered
+ORD-10079,Teerth Bhardwaj,+91-9999900079,302017,Jaipur,2,"H.No. 020, Khanna Path",COD,footwear,Sneakers,2399,2026-11-21,,rto
+ORD-10080,Dipta Bhandari,+91-9999900080,110017,Delhi,1,"H.No. 240, Sama Street",Prepaid,apparel,"Linen Shirt, L",949,2026-11-26,2026-12-02,delivered
+ORD-10081,Vansha Thakkar,+91-9999900081,682024,Kochi,2,"17/758, Chopra",COD,innerwear,Cotton Briefs Pack of 3,549,2026-11-26,2026-11-28,delivered
+ORD-10082,Dakshesh Trivedi,+91-9999900082,520010,Vijayawada,2,"39/08, Shanker Road",Prepaid,innerwear,Cotton Briefs Pack of 3,749,2026-12-09,2026-12-13,delivered
+ORD-10083,Quincy Biswas,+91-9999900083,500032,Hyderabad,1,"H.No. 766, Swaminathan Zila",Prepaid,home,Cotton Bedsheet Set,999,2026-11-25,2026-12-01,delivered
+ORD-10084,Wahab Raval,+91-9999900084,110017,Delhi,1,"H.No. 159, Bhatti Street",COD,apparel,Printed Saree,2599,2026-12-02,2026-12-06,delivered
+ORD-10085,Yatin Baral,+91-9999900085,380015,Ahmedabad,1,"H.No. 99, Nair Circle",COD,apparel,Printed Saree,1499,2026-11-18,2026-11-21,delivered
+ORD-10086,Oni Virk,+91-9999900086,641012,Coimbatore,2,"84/78, Sani",COD,innerwear,"Sports Bra, S",999,2026-12-08,2026-12-14,delivered
+ORD-10087,Advika Jayaraman,+91-9999900087,274001,Deoria,3,"18/367, Sachdev Ganj",COD,apparel,"Linen Shirt, XL",1999,2026-11-18,,rto
+ORD-10088,William Lanka,+91-9999900088,641012,Coimbatore,2,"66, Munshi Zila",COD,home,Table Lamp,1549,2026-11-18,2026-11-21,delivered
+ORD-10089,Karan Mital,+91-9999900089,331001,Churu,3,"H.No. 45, Som Street",COD,apparel,"Linen Shirt, S",1099,2026-12-01,,rto
+ORD-10090,Diya Bora,+91-9999900090,600040,Chennai,1,"H.No. 116, Pradhan Zila",COD,innerwear,"Sports Bra, L",999,2026-11-28,2026-12-02,delivered
+ORD-10091,Tara Chaudhry,+91-9999900091,682024,Kochi,2,"09/88, Das Path",Prepaid,cosmetics,Face Serum 30ml,599,2026-11-20,2026-11-26,delivered
+ORD-10092,Tanay Toor,+91-9999900092,226010,Lucknow,2,"H.No. 60, Muni Road",Prepaid,home,Ceramic Dinner Set,3899,2026-12-14,,shipped
+ORD-10093,Kevin Palla,+91-9999900093,800001,Patna,2,"H.No. 983, Subramaniam Street",COD,apparel,"Cotton Kurta, S",1449,2026-12-07,2026-12-11,delivered
+ORD-10094,Yash Pingle,+91-9999900094,331001,Churu,3,"H.No. 585, Mallick Zila",Prepaid,apparel,Printed Saree,3249,2026-12-15,,shipped
+ORD-10095,Nakul Sarma,+91-9999900095,380015,Ahmedabad,1,"89, Bal",COD,footwear,Running Shoes,2949,2026-12-03,2026-12-05,delivered
+ORD-10096,Abhiram Mistry,+91-9999900096,411014,Pune,1,"H.No. 244, Panchal Path",COD,cosmetics,Sunscreen SPF 50,699,2026-12-08,2026-12-12,delivered
+ORD-10097,Krish Lalla,+91-9999900097,452010,Indore,2,"296, Dhar Zila",Prepaid,apparel,"Linen Shirt, L",899,2026-11-29,2026-12-03,delivered
+ORD-10098,Hredhaan Dugal,+91-9999900098,302017,Jaipur,2,"H.No. 836, Setty Marg",COD,cosmetics,Sunscreen SPF 50,799,2026-12-16,,placed
+ORD-10099,Baghyawati Kade,+91-9999900099,226010,Lucknow,2,"545, Chad",Prepaid,apparel,"Denim Jeans, M",2049,2026-11-27,2026-12-01,delivered
+ORD-10100,Samar Lalla,+91-9999900100,495001,Bilaspur,3,"290, Magar Zila",Prepaid,home,Table Lamp,1499,2026-11-27,,rto
+ORD-10101,Ekapad Walia,+91-9999900047,400053,Mumbai,1,"67/976, Kale Road",Prepaid,apparel,"Linen Shirt, M",1449,2026-12-11,2026-12-17,delivered
+ORD-10102,Pallavi Malhotra,+91-9999900102,411014,Pune,1,"H.No. 61, Sur Road",COD,innerwear,"Sports Bra, L",549,2026-11-24,2026-11-29,delivered
+ORD-10103,Aarush Nath,+91-9999900103,495001,Bilaspur,3,"H.No. 369, Amble Nagar",Prepaid,cosmetics,Sunscreen SPF 50,349,2026-12-06,2026-12-11,delivered
+ORD-10104,Adweta Edwin,+91-9999900104,530017,Visakhapatnam,2,"H.No. 32, Mann Road",Prepaid,home,Table Lamp,949,2026-12-05,2026-12-09,delivered
+ORD-10105,Prisha Andra,+91-9999900105,413512,Latur,3,"H.No. 076, Dayal Street",Prepaid,footwear,Sneakers,2249,2026-12-10,2026-12-15,delivered
+ORD-10106,Faqid Dixit,+91-9999900106,560034,Bengaluru,1,"38/85, Ranganathan Zila",Prepaid,apparel,"Linen Shirt, S",1249,2026-12-14,,shipped
+ORD-10107,Kala Divan,+91-9999900107,800001,Patna,2,"07, Munshi Zila",COD,cosmetics,Sunscreen SPF 50,649,2026-11-17,2026-11-20,delivered
+ORD-10108,Joshua Barman,+91-9999900108,413512,Latur,3,"66/41, Bail Marg",COD,cosmetics,Kajal + Lipstick Combo,549,2026-11-25,2026-11-28,delivered
+ORD-10109,William Lanka,+91-9999900088,631502,Kanchipuram,3,"975, Sarkar Zila",COD,apparel,Printed Saree,1549,2026-11-17,2026-11-22,delivered
+ORD-10110,Shivansh Krish,+91-9999900110,413512,Latur,3,"696, Brar Circle",Prepaid,apparel,"Denim Jeans, M",2249,2026-12-13,,shipped
+ORD-10111,Irya Ray,+91-9999900111,274001,Deoria,3,"H.No. 53, Ganguly Path",COD,apparel,Printed Saree,1299,2026-12-07,2026-12-13,delivered
+ORD-10112,Warjas Gaba,+91-9999900112,600040,Chennai,1,"18/83, Panchal Path",COD,innerwear,Cotton Briefs Pack of 3,649,2026-11-26,,rto
+ORD-10113,Nitara Bakshi,+91-9999900113,682024,Kochi,2,"124, Ghose Ganj",COD,apparel,Printed Saree,1499,2026-11-24,,rto
+ORD-10114,Gaurangi Sabharwal,+91-9999900114,845401,Motihari,3,"12/779, Sen",COD,footwear,Running Shoes,2449,2026-11-17,2026-11-23,delivered
+ORD-10115,Amara Dutta,+91-9999900115,560034,Bengaluru,1,"52/717, Mitter Chowk",Prepaid,innerwear,"Sports Bra, S",549,2026-12-02,2026-12-07,delivered
+ORD-10116,Lavanya Barad,+91-9999900116,600040,Chennai,1,"05/81, Shenoy Road",COD,apparel,"Denim Jeans, XL",1649,2026-11-28,2026-12-04,delivered
+ORD-10117,Diya Bora,+91-9999900090,631502,Kanchipuram,3,"H.No. 054, Chana Zila",Prepaid,innerwear,Cotton Briefs Pack of 3,699,2026-12-04,2026-12-07,delivered
+ORD-10118,Inaya Mody,+91-9999900118,641012,Coimbatore,2,"98, Sengupta Nagar",Prepaid,apparel,"Denim Jeans, L",1099,2026-12-06,2026-12-11,delivered
+ORD-10119,Lajita Chatterjee,+91-9999900011,110017,Delhi,1,"H.No. 97, Dora Circle",Prepaid,apparel,Printed Saree,3049,2026-11-30,2026-12-06,delivered
+ORD-10120,Mohini Narasimhan,+91-9999900120,530017,Visakhapatnam,2,"15, Thaman Zila",Prepaid,cosmetics,Face Serum 30ml,949,2026-11-20,2026-11-22,delivered
+ORD-10121,Ekaraj Mallick,+91-9999900121,331001,Churu,3,"H.No. 377, Virk Circle",COD,apparel,"Linen Shirt, M",1049,2026-11-20,2026-11-24,delivered
+ORD-10122,Yashodhara Ratta,+91-9999900122,641012,Coimbatore,2,"H.No. 54, Rege Marg",Prepaid,cosmetics,Sunscreen SPF 50,349,2026-11-28,2026-12-04,delivered
+ORD-10123,Ayaan D’Alia,+91-9999900123,854301,Purnia,3,"90/515, Raju Zila",COD,apparel,"Denim Jeans, L",2349,2026-12-06,,cancelled
+ORD-10124,Pranav Lanka,+91-9999900124,400053,Mumbai,1,"H.No. 92, Bumb Path",COD,home,Cotton Bedsheet Set,1299,2026-12-15,,shipped
+ORD-10125,Ikbal Saraf,+91-9999900125,411014,Pune,1,"H.No. 46, Chad Street",COD,home,Table Lamp,1049,2026-11-28,,rto
+ORD-10126,Dipta Sarin,+91-9999900126,12345,Mumbai,1,Near bus stand,COD,footwear,Sneakers,2899,2026-12-03,,rto
+ORD-10127,Lekha Gupta,+91-9999900127,226010,Lucknow,2,"65/28, Sampath Zila",Prepaid,footwear,Sneakers,2549,2026-11-26,2026-11-29,delivered
+ORD-10128,Chaitanya Sarin,+91-9999900128,700091,Kolkata,1,"H.No. 542, Om Ganj",COD,apparel,Printed Saree,2849,2026-11-23,2026-11-25,delivered
+ORD-10129,Zinal Yohannan,+91-9999900129,452010,Indore,2,"322, Merchant Zila",COD,apparel,"Denim Jeans, S",999,2026-12-05,,rto
+ORD-10130,Januja Sankar,+91-9999900130,682024,Kochi,2,"88/05, Deep",COD,footwear,Sneakers,1349,2026-11-27,,rto
+ORD-10131,Ganga Murthy,+91-9999900131,413512,Latur,3,"229, Sarma Street",COD,home,Ceramic Dinner Set,1799,2026-12-15,,shipped
+ORD-10132,Charita Tripathi,+91-9999900132,845401,Motihari,3,"53, Mane Chowk",COD,cosmetics,Sunscreen SPF 50,749,2026-12-07,2026-12-09,delivered
+ORD-10133,Nilima Narain,+91-9999900133,700091,Kolkata,1,"834, Hari Chowk",Prepaid,apparel,Printed Saree,1899,2026-12-10,2026-12-14,delivered
+ORD-10134,Chakrika Datta,+91-9999900134,631502,Kanchipuram,3,"97/746, Wable Circle",COD,cosmetics,Sunscreen SPF 50,699,2026-12-02,2026-12-08,delivered
+ORD-10135,Osha Raghavan,+91-9999900135,631502,Kanchipuram,3,"392, Ben Road",Prepaid,home,Table Lamp,1549,2026-12-07,2026-12-09,delivered
+ORD-10136,Charvi Ravi,+91-9999900136,302017,Jaipur,2,"H.No. 81, Dash Circle",COD,apparel,"Cotton Kurta, L",1249,2026-12-03,,rto
+ORD-10137,Daksh Karnik,+91-9999900024,845401,Motihari,3,"H.No. 247, Din Circle",COD,footwear,Sneakers,1899,2026-11-19,,cancelled
+ORD-10138,Qushi Nagy,+91-9999900138,600040,Chennai,1,"H.No. 375, Sachdeva Nagar",Prepaid,footwear,Kolhapuri Chappal,599,2026-11-25,2026-11-28,delivered
+ORD-10139,Riya Sathe,+91-9999900139,800001,Patna,2,"85, Raju Ganj",COD,home,Ceramic Dinner Set,3649,2026-12-06,2026-12-10,delivered
+ORD-10140,Yasti Solanki,+91-9999900140,631502,Kanchipuram,3,"H.No. 30, Chaudhary Path",COD,apparel,"Linen Shirt, L",1099,2026-12-09,2026-12-15,delivered
+ORD-10141,Frado Mander,+91-9999900141,600040,Chennai,1,"204, Dewan Chowk",Prepaid,apparel,"Linen Shirt, M",1349,2026-11-28,2026-11-30,delivered
+ORD-10142,Girik Keer,+91-9999900142,682024,Kochi,2,"90, Bahl Zila",Prepaid,home,Table Lamp,1799,2026-11-26,2026-11-28,delivered
+ORD-10143,Umang Issac,+91-9999900143,500032,Hyderabad,1,"289, Sampath Circle",COD,apparel,Printed Saree,1699,2026-12-07,2026-12-10,delivered
+ORD-10144,Aryan Batra,+91-9999900144,110017,Delhi,1,"H.No. 34, Batta Zila",COD,footwear,Sneakers,1699,2026-11-19,2026-11-25,delivered
+ORD-10145,Vaishnavi Bora,+91-9999900145,411014,Pune,1,"97, Choudhry Zila",Prepaid,innerwear,Cotton Briefs Pack of 3,649,2026-11-24,2026-11-29,delivered
+ORD-10146,Oeshi Hayer,+91-9999900146,800001,Patna,2,"80/89, Dhawan Ganj",Prepaid,innerwear,"Sports Bra, M",649,2026-11-30,2026-12-05,delivered
+ORD-10147,Warda Ratta,+91-9999900147,800001,Patna,2,"09, Khosla Path",COD,apparel,"Linen Shirt, XL",1849,2026-11-17,,rto
+ORD-10148,Manbir Ahluwalia,+91-9999900148,631502,Kanchipuram,3,"185, Vora Zila",COD,apparel,"Cotton Kurta, S",1499,2026-12-08,,rto
+ORD-10149,Pavani Kanda,+91-9999900149,641012,Coimbatore,2,"70, Prakash Marg",COD,cosmetics,Face Serum 30ml,549,2026-11-19,,rto
+ORD-10150,Zarna Shetty,+91-9999900150,452010,Indore,2,"05/153, Natarajan Zila",Prepaid,apparel,"Cotton Kurta, L",999,2026-11-18,2026-11-22,delivered
+ORD-10151,Zaid Dara,+91-9999900151,520010,Vijayawada,2,"H.No. 585, Shetty Street",Prepaid,apparel,"Linen Shirt, XL",999,2026-11-28,,rto
+ORD-10152,Ekavir Bhargava,+91-9999900056,274001,Deoria,3,"22/170, Jaggi Road",Prepaid,home,Ceramic Dinner Set,3949,2026-12-14,,shipped
+ORD-10153,Saanvi Thaman,+91-9999900153,560034,Bengaluru,1,"054, Rao Circle",COD,home,Table Lamp,1749,2026-12-03,2026-12-08,delivered
+ORD-10154,Sanaya Dutt,+91-9999900154,331001,Churu,3,"H.No. 03, Parikh Road",COD,apparel,"Linen Shirt, S",1949,2026-11-28,2026-12-01,delivered
+ORD-10155,Shivani Lad,+91-9999900155,530017,Visakhapatnam,2,"54/156, Sarraf Marg",COD,footwear,Sneakers,2799,2026-11-22,2026-11-27,delivered
+ORD-10156,Samar Lalla,+91-9999900100,302017,Jaipur,2,"H.No. 27, Pillai Chowk",Prepaid,apparel,"Cotton Kurta, L",1999,2026-12-10,2026-12-12,delivered
+ORD-10157,William Maharaj,+91-9999900157,600040,Chennai,1,"H.No. 616, Gole",COD,footwear,Sneakers,1849,2026-12-12,2026-12-17,delivered
+ORD-10158,Faras Mangal,+91-9999900158,800001,Patna,2,"H.No. 11, Merchant Path",COD,apparel,Printed Saree,2249,2026-11-19,,cancelled
+ORD-10159,Anita Nayak,+91-9999900159,274001,Deoria,3,"96, Sawhney Street",COD,apparel,Printed Saree,2149,2026-12-08,2026-12-12,delivered
+ORD-10160,Faris Devi,+91-9999900160,452010,Indore,2,"05, Saran",Prepaid,cosmetics,Face Serum 30ml,1249,2026-12-07,2026-12-12,delivered
+ORD-10161,Vihaan Rajagopal,+91-9999900161,302017,Jaipur,2,"01/658, Balasubramanian Street",Prepaid,home,Cotton Bedsheet Set,1849,2026-12-04,2026-12-07,delivered
+ORD-10162,Tanish Bhatt,+91-9999900162,682024,Kochi,2,"70/21, Peri Ganj",Prepaid,apparel,"Linen Shirt, M",949,2026-11-25,2026-11-30,delivered
+ORD-10163,Nikita Narayanan,+91-9999900163,413512,Latur,3,"90, Dube",Prepaid,apparel,"Cotton Kurta, S",1599,2026-11-26,2026-11-30,delivered
+ORD-10164,Ojasvi Bhatia,+91-9999900164,500032,Hyderabad,1,"H.No. 57, Devan Zila",COD,home,Ceramic Dinner Set,1899,2026-12-16,,placed
+ORD-10165,Yash Pingle,+91-9999900094,331001,Churu,3,"54, Comar Ganj",COD,apparel,"Linen Shirt, L",1099,2026-12-06,,rto
+ORD-10166,Lajita Sood,+91-9999900166,631502,Kanchipuram,3,"27/868, Lala Zila",COD,cosmetics,Kajal + Lipstick Combo,349,2026-11-24,2026-11-30,delivered
+ORD-10167,Indira Misra,+91-9999900167,800001,Patna,2,"73/947, Das Ganj",COD,home,Table Lamp,999,2026-11-18,,rto
+ORD-10168,Oni Yohannan,+91-9999900168,854301,Purnia,3,"H.No. 727, Nagarajan Zila",COD,apparel,"Denim Jeans, L",2349,2026-11-25,2026-11-29,delivered
+ORD-10169,Vinaya Kanda,+91-9999900169,854301,Purnia,3,"18/844, Ghosh Street",Prepaid,innerwear,Cotton Briefs Pack of 3,549,2026-12-14,,shipped
+ORD-10170,Rajata Sunder,+91-9999900170,520010,Vijayawada,2,"31/32, Tak Ganj",COD,footwear,Kolhapuri Chappal,1299,2026-12-03,2026-12-09,delivered
+ORD-10171,Dipta Bhandari,+91-9999900080,854301,Purnia,3,"H.No. 89, Sibal Path",Prepaid,footwear,Kolhapuri Chappal,849,2026-11-21,2026-11-24,delivered
+ORD-10172,Noah Sibal,+91-9999900172,495001,Bilaspur,3,"11/46, Vora Chowk",COD,apparel,Printed Saree,3949,2026-11-23,2026-11-25,delivered
+ORD-10173,Avi Ramesh,+91-9999900173,411014,Pune,1,"91, Nadig Street",COD,cosmetics,Kajal + Lipstick Combo,349,2026-12-06,2026-12-10,delivered
+ORD-10174,Fiyaz Sangha,+91-9999900174,274001,Deoria,3,"78, Dave Path",COD,home,Table Lamp,1699,2026-11-30,2026-12-06,delivered
+ORD-10175,Triya Gopal,+91-9999900175,508001,Nalgonda,3,"680, Vasa Zila",Prepaid,apparel,"Cotton Kurta, S",849,2026-12-15,,shipped
+ORD-10176,Abha Raghavan,+91-9999900176,302017,Jaipur,2,"H.No. 22, Kar Path",Prepaid,innerwear,"Sports Bra, S",699,2026-12-02,2026-12-08,delivered
+ORD-10177,Siddharth Sha,+91-9999900177,380015,Ahmedabad,1,"41/43, Maharaj Circle",Prepaid,home,Ceramic Dinner Set,1999,2026-12-03,2026-12-05,delivered
+ORD-10178,Geetika Raghavan,+91-9999900178,700091,Kolkata,1,"49/818, Dube Street",COD,apparel,"Denim Jeans, L",1149,2026-12-05,2026-12-11,delivered
+ORD-10179,Oviya Krishnan,+91-9999900179,302017,Jaipur,2,"99/590, Bumb Nagar",COD,apparel,"Cotton Kurta, L",1049,2026-11-17,2026-11-20,delivered
+ORD-10180,Upma Bahl,+91-9999900180,508001,Nalgonda,3,"94/396, Balasubramanian",COD,innerwear,"Sports Bra, XL",799,2026-12-02,2026-12-04,delivered
+ORD-10181,Inaya Kapur,+91-9999900181,700091,Kolkata,1,"84/473, Mishra Marg",COD,apparel,"Denim Jeans, XL",1449,2026-11-28,2026-12-03,delivered
+ORD-10182,Banjeet Balasubramanian,+91-9999900182,641012,Coimbatore,2,"H.No. 027, Sule Marg",COD,apparel,"Denim Jeans, XL",1049,2026-12-06,,cancelled
+ORD-10183,Ryan Bahri,+91-9999900183,274001,Deoria,3,"592, Nagar Path",COD,apparel,"Linen Shirt, L",1099,2026-11-21,2026-11-23,delivered
+ORD-10184,William Date,+91-9999900184,682024,Kochi,2,"25, Cherian Circle",COD,apparel,Printed Saree,1399,2026-12-11,2026-12-13,delivered
+ORD-10185,Ryan Bahri,+91-9999900183,520010,Vijayawada,2,"714, Kota Chowk",COD,apparel,Printed Saree,3249,2026-12-07,2026-12-12,delivered
+ORD-10186,Aahana Pillay,+91-9999900186,682024,Kochi,2,"H.No. 046, Sahota",COD,footwear,Kolhapuri Chappal,849,2026-11-25,2026-11-27,delivered
+ORD-10187,Ishwar Gade,+91-9999900187,641012,Coimbatore,2,"595, Dutta Ganj",COD,innerwear,Cotton Briefs Pack of 3,549,2026-11-28,2026-12-04,delivered
+ORD-10188,Hritik Bal,+91-9999900188,411014,Pune,1,"77/47, Chana Nagar",COD,home,Ceramic Dinner Set,2249,2026-12-13,,shipped
+ORD-10189,Upma Bahl,+91-9999900180,500032,Hyderabad,1,"73/39, Bava Path",COD,footwear,Kolhapuri Chappal,1299,2026-11-25,2026-12-01,delivered
+ORD-10190,Faqid Kibe,+91-9999900190,508001,Nalgonda,3,"H.No. 79, Mangal Chowk",COD,apparel,Printed Saree,2499,2026-11-30,2026-12-06,delivered
+ORD-10191,Charvi Dara,+91-9999900191,274001,Deoria,3,"H.No. 624, Rau Path",COD,apparel,"Denim Jeans, XL",1449,2026-12-11,,rto
+ORD-10192,Idika Walia,+91-9999900192,226010,Lucknow,2,"H.No. 609, Hayer Circle",Prepaid,home,Table Lamp,1349,2026-11-25,2026-11-30,delivered
+ORD-10193,Kamala Biswas,+91-9999900193,508001,Nalgonda,3,"41/68, Mammen Chowk",COD,apparel,"Linen Shirt, XL",1349,2026-11-21,2026-11-24,delivered
+ORD-10194,Ryan Bahri,+91-9999900183,800001,Patna,2,"165, Pau Path",Prepaid,home,Cotton Bedsheet Set,2449,2026-12-11,2026-12-15,delivered
+ORD-10195,Hitesh Sant,+91-9999900195,110017,Delhi,1,"986, Baria Circle",Prepaid,footwear,Running Shoes,3599,2026-12-16,,confirmed
+ORD-10196,Tripti Dua,+91-9999900196,380015,Ahmedabad,1,"H.No. 257, Shan Circle",COD,footwear,Sneakers,1799,2026-12-02,2026-12-04,delivered
+ORD-10197,Patrick Vig,+91-9999900197,520010,Vijayawada,2,"82/59, Gaba Path",COD,apparel,"Denim Jeans, L",1999,2026-12-08,2026-12-10,delivered
+ORD-10198,Veda Shroff,+91-9999900198,508001,Nalgonda,3,"49/58, Walia Circle",Prepaid,apparel,Printed Saree,1399,2026-12-04,2026-12-07,delivered
+ORD-10199,Amrita Naidu,+91-9999900199,520010,Vijayawada,2,"94/705, Choudhary Path",COD,home,Ceramic Dinner Set,2449,2026-11-19,,cancelled
+ORD-10200,Gabriel Mallick,+91-9999900200,682024,Kochi,2,"40/97, Kari Road",COD,cosmetics,Sunscreen SPF 50,699,2026-12-01,2026-12-07,delivered

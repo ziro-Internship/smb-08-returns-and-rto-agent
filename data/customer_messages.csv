@@ -1,0 +1,14 @@
+message_id,language,intent,text,expected_order_id
+MSG-001,english,return,"Hi, the product from order ORD-10070 arrived damaged. I want a refund.",ORD-10070
+MSG-002,english,return,"I'd like to return order ORD-10050, it is not what was shown on the website.",ORD-10050
+MSG-003,english,exchange,Can I exchange order ORD-10029 for a bigger size?,ORD-10029
+MSG-004,hinglish,return,"Mera order ORD-10085 return karna hai, size chhota hai",ORD-10085
+MSG-005,hinglish,return,"Bhai ORD-10042 ka product toota hua aaya hai, paisa wapas chahiye",ORD-10042
+MSG-006,hinglish,exchange,"ORD-10188 exchange kar do please, colour alag aaya hai",ORD-10188
+MSG-007,hinglish,return,Mujhe return karna hai par order number yaad nahi,
+MSG-008,english,return,I want to return something I bought last week,
+MSG-009,hinglish,cod_confirm,"Haan confirm hai, kal ghar pe rahunga",
+MSG-010,english,cod_confirm,"Yes, please deliver order ORD-10089",ORD-10089
+MSG-011,hinglish,cod_cancel,"Nahi chahiye ab, cancel kar do ORD-10132",ORD-10132
+MSG-012,english,cod_cancel,"Please cancel ORD-10049, I ordered by mistake",ORD-10049
+MSG-013,hinglish,other,Mera parcel kab aayega?,

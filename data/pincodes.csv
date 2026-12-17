@@ -1,0 +1,25 @@
+pincode,city,state,city_tier,reverse_pickup_available,cod_rto_risk
+500032,Hyderabad,Telangana,1,True,low
+560034,Bengaluru,Karnataka,1,True,low
+400053,Mumbai,Maharashtra,1,True,low
+110017,Delhi,Delhi,1,True,low
+600040,Chennai,Tamil Nadu,1,True,low
+411014,Pune,Maharashtra,1,True,low
+700091,Kolkata,West Bengal,1,True,low
+380015,Ahmedabad,Gujarat,1,True,low
+302017,Jaipur,Rajasthan,2,True,medium
+226010,Lucknow,Uttar Pradesh,2,True,medium
+682024,Kochi,Kerala,2,True,medium
+530017,Visakhapatnam,Andhra Pradesh,2,True,medium
+452010,Indore,Madhya Pradesh,2,True,medium
+641012,Coimbatore,Tamil Nadu,2,True,medium
+800001,Patna,Bihar,2,False,medium
+520010,Vijayawada,Andhra Pradesh,2,True,medium
+845401,Motihari,Bihar,3,False,high
+274001,Deoria,Uttar Pradesh,3,True,high
+331001,Churu,Rajasthan,3,False,high
+413512,Latur,Maharashtra,3,True,high
+631502,Kanchipuram,Tamil Nadu,3,True,high
+495001,Bilaspur,Chhattisgarh,3,False,high
+854301,Purnia,Bihar,3,False,high
+508001,Nalgonda,Telangana,3,True,high

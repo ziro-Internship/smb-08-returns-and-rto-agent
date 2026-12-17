@@ -1,0 +1,42 @@
+[
+  {
+    "category": "apparel",
+    "returnable": true,
+    "exchangeable": true,
+    "return_window_days": 7,
+    "photo_required": true,
+    "refund_mode": "original_payment"
+  },
+  {
+    "category": "footwear",
+    "returnable": true,
+    "exchangeable": true,
+    "return_window_days": 7,
+    "photo_required": true,
+    "refund_mode": "original_payment"
+  },
+  {
+    "category": "home",
+    "returnable": true,
+    "exchangeable": false,
+    "return_window_days": 10,
+    "photo_required": true,
+    "refund_mode": "original_payment"
+  },
+  {
+    "category": "innerwear",
+    "returnable": false,
+    "exchangeable": false,
+    "return_window_days": 0,
+    "photo_required": true,
+    "refund_mode": "store_credit"
+  },
+  {
+    "category": "cosmetics",
+    "returnable": false,
+    "exchangeable": false,
+    "return_window_days": 0,
+    "photo_required": true,
+    "refund_mode": "store_credit"
+  }
+]
