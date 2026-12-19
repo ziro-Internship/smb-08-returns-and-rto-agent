@@ -125,7 +125,7 @@ All tools are plain Python functions decorated with `@tool`. They return JSON st
 
 | # | Tool | Input | Output (JSON) | Risky? |
 |---|---|---|---|---|
-| 0 | `lookup_order` | `order_id: str` or `phone: str` | `{found, order: {...}}` or `{found: false}` | no (read-only) |
+| 0 | `lookup_order` | `order_id: str` or `phone: str` | `{found, orders: [...]}` newest first (a phone can have several orders) or `{found: false, error}` | no (read-only) |
 | 1 | `check_return_eligibility` | `order_id: str, request_type: "return"\|"exchange", reason: str, today: date` | `{eligibility_status, eligibility_reason, days_since_delivery, photo_required, refund_amount_inr}` | no (read-only) |
 | 2 | `analyze_return_photo` | `photo_url: str, reason: str` | `{photo_valid: bool, finding: str}` | no (read-only) |
 | 3 | `book_reverse_pickup` | `order_id: str, pincode: str` | `{booked: bool, pickup_id, pickup_date}` or `{booked: false, why: "pincode not serviceable"}` | **yes** |
