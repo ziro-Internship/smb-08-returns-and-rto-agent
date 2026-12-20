@@ -31,6 +31,15 @@ def load_policy() -> dict[str, dict]:
     return {rule["category"]: rule for rule in rules}
 
 
+def load_pincodes() -> dict[str, dict]:
+    """Return data/pincodes.csv keyed by pincode, e.g. pincodes["500032"]["reverse_pickup_available"]."""
+    path = DATA_DIR / "pincodes.csv"
+    if not path.exists():
+        return {}
+    with path.open(encoding="utf-8", newline="") as f:
+        return {row["pincode"]: row for row in csv.DictReader(f)}
+
+
 def normalize_order_id(raw: str) -> str:
     """Turn what a customer types into our format: 'ord 10231', '#10231', '10231' -> 'ORD-10231'."""
     digits = re.sub(r"\D", "", raw or "")
