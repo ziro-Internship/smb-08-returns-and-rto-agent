@@ -36,6 +36,11 @@ def _call(name: str, args: dict) -> AIMessage:
 
 
 def get_llm():
+    """Return the chat model named in LLM_MODEL (e.g. "groq:openai/gpt-oss-120b"), or OfflineLLM.
+
+    temperature=0 so the model gives the same answer to the same message as often as possible:
+    we want consistent classification and tool calls, not creativity.
+    """
     model = os.getenv("LLM_MODEL", "").strip()
     if not model:
         return OfflineLLM()
