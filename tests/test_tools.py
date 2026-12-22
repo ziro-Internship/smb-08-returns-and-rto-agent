@@ -4,7 +4,6 @@ from datetime import date, timedelta
 
 from app.tools.data import load_orders, load_policy, normalize_order_id, normalize_phone
 from app.tools.eligibility import check_return_eligibility, evaluate_eligibility
-from app.tools.example_tool import lookup_record, send_message
 from app.tools.orders import lookup_order
 
 TODAY = date(2026, 12, 17)  # fixed date, so tests give the same answer on any day
@@ -169,20 +168,3 @@ def test_tool_rto_order_cannot_be_returned():
     order = first_order(order_status="rto")
     result = json.loads(check_return_eligibility.invoke({"order_id": order["order_id"], "today": "2026-12-17"}))
     assert result["eligibility_status"] == "not_eligible"
-
-
-# ---------- Ziro's example tools (kept until the real graph replaces them) ----------
-
-def test_lookup_finds_by_city():
-    hits = json.loads(lookup_record.invoke({"query": "Hyderabad"}))
-    assert hits, "expected at least one record in Hyderabad"
-    assert all(h["city"] == "Hyderabad" for h in hits)
-    assert len(hits) <= 5
-
-
-def test_lookup_empty_query_returns_nothing():
-    assert lookup_record.invoke({"query": "  "}) == "[]"
-
-
-def test_send_message_is_demo_only():
-    assert "(demo)" in send_message.invoke({"to": "Ravi", "text": "hello"})

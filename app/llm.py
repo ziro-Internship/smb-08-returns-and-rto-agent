@@ -1,38 +1,22 @@
 """Picks the language model (Day 8).
 
-With LLM_MODEL set (see .env.example) the real model is used. Without it, OfflineLLM runs:
-a tiny rule-based stand-in so the graph, tests and evals work with no API key.
+With LLM_MODEL set in .env (e.g. "groq:openai/gpt-oss-120b") the real model is used.
+Without it, OfflineLLM is returned: a marker that tells classify_message() to use its
+keyword rules instead, so the graph, tests and evals work with no API key.
 """
 import os
-import re
-import uuid
 
-from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
+from langchain_core.messages import AIMessage, BaseMessage
 
 
 class OfflineLLM:
-    """Rule-based stand-in for an LLM. Good enough to test the wiring, not to ship."""
+    """Stand-in used when no model is configured. Good enough to test the wiring, not to ship."""
 
     def bind_tools(self, _tools):
         return self
 
-    def invoke(self, messages: list[BaseMessage]) -> AIMessage:
-        last = messages[-1]
-        if isinstance(last, ToolMessage):
-            return AIMessage(content=f"Here is what I found: {last.content}")
-        text = last.content if isinstance(last, HumanMessage) else ""
-        text = text if isinstance(text, str) else str(text)
-        found = re.search(r"(?:find|look ?up|search)\s+(.+)", text, re.I)
-        if found:
-            return _call("lookup_record", {"query": found.group(1).strip(" .?!")})
-        sent = re.search(r"(?:send|message)\s+(\w+)\s*[:,-]\s*(.+)", text, re.I)
-        if sent:
-            return _call("send_message", {"to": sent.group(1), "text": sent.group(2).strip()})
-        return AIMessage(content="I can look up records ('find <name or city>') or send a message ('send <name>: <text>').")
-
-
-def _call(name: str, args: dict) -> AIMessage:
-    return AIMessage(content="", tool_calls=[{"name": name, "args": args, "id": f"call_{uuid.uuid4().hex[:8]}"}])
+    def invoke(self, _messages: list[BaseMessage]) -> AIMessage:
+        return AIMessage(content="(offline mode: no LLM configured)")
 
 
 def get_llm():

@@ -1,14 +1,63 @@
-"""The agent's state: everything the graph remembers while it works (Day 9)."""
-from typing import Annotated, Any, TypedDict
+"""The agent's state (Day 9): everything the graph remembers about one customer conversation.
+
+Every node reads this dict and returns ONLY the keys it changes; LangGraph merges them in.
+The checkpointer saves it per thread_id, so a customer can come back later and continue.
+"""
+from typing import Annotated, Any, Literal, TypedDict
 
 from langchain_core.messages import BaseMessage
 from langgraph.graph.message import add_messages
 
+FlowType = Literal["RETURN", "EXCHANGE", "COD", "OTHER"]
+
+# What stage the conversation is at. The reply node turns this into a message for the customer.
+Status = Literal[
+    "need_order_id",       # we can't continue without an order number
+    "not_found",           # that order doesn't exist
+    "not_your_order",      # the order belongs to a different phone number
+    "not_eligible",        # policy says no (window, category, exchange rules)
+    "need_photo",          # damaged / wrong item: waiting for a (better) photo
+    "awaiting_approval",   # a risky action is waiting for a human "yes"
+    "approved_done",       # human said yes and the action ran
+    "action_failed",       # human said yes but the tool refused (e.g. pincode not serviceable)
+    "rejected_by_team",    # human said no
+    "order_status",        # customer asked where their order is
+    "cod_not_applicable",  # COD reply about a prepaid or already-closed order
+    "help",                # message we couldn't place
+]
+
 
 class AgentState(TypedDict, total=False):
-    # Chat history. add_messages appends new messages instead of replacing the list.
-    messages: Annotated[list[BaseMessage], add_messages]
-    # A risky action waiting for a human "yes" (Day 11), e.g. sending a message or a payment.
-    pending_action: dict[str, Any] | None
-    # Set to True by a human (or your channel) to let the pending action run.
-    approved: bool
+    # --- how this run started: a customer message, or the agent starting a COD confirmation ---
+    trigger: Literal["customer_message", "cod_outreach"]
+
+    # --- conversation ---
+    messages: Annotated[list[BaseMessage], add_messages]  # chat history; add_messages APPENDS, never replaces
+    customer_phone: str | None                            # who this thread belongs to (from the chat channel)
+    language: Literal["english", "hinglish"]
+
+    # --- what the customer wants (set by the classify node, from the LLM) ---
+    intent: str | None
+    flow_type: FlowType | None
+    order_id: str | None
+    reason: str | None
+    request_type: Literal["return", "exchange"] | None
+    photo_url: str | None
+
+    # --- facts from the tools (set by Python nodes only, never by the LLM) ---
+    order: dict | None
+    is_eligible: bool | None
+    eligibility_status: str | None   # eligible / not_eligible / needs_exception
+    eligibility_reason: str | None
+    photo_required: bool | None
+    photo_valid: bool | None
+    photo_finding: str | None
+    refund_amount_inr: int | None
+
+    # --- human approval (a person sets `approved`; Day 11 turns this into interrupt()) ---
+    pending_action: dict[str, Any] | None   # {"tool": ..., "args": ..., "approver": ..., "summary": ...}
+    approved: bool | None
+    action_result: dict | None              # what the risky tool returned after approval
+
+    # --- where we are ---
+    status: Status | None
