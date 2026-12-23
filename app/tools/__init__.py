@@ -4,6 +4,7 @@ from app.tools.logistics import book_reverse_pickup
 from app.tools.messaging import confirm_cod_order
 from app.tools.orders import lookup_order
 from app.tools.photos import analyze_return_photo
+from app.tools.policy_search import search_return_policy
 from app.tools.shopify import update_order_status
 
 TOOLS = [
@@ -11,6 +12,7 @@ TOOLS = [
     lookup_order,
     check_return_eligibility,
     analyze_return_photo,
+    search_return_policy,
     # risky: change something in the (mock) outside world
     confirm_cod_order,
     book_reverse_pickup,

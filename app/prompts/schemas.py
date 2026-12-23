@@ -11,7 +11,8 @@ from pydantic import BaseModel, Field, field_validator
 
 from app.tools.data import normalize_order_id
 
-Intent = Literal["REQUEST_RETURN", "REQUEST_EXCHANGE", "CONFIRM_COD", "CANCEL_COD", "ORDER_STATUS", "OTHER"]
+Intent = Literal["REQUEST_RETURN", "REQUEST_EXCHANGE", "CONFIRM_COD", "CANCEL_COD", "ORDER_STATUS",
+                 "POLICY_QUESTION", "OTHER"]
 Reason = Literal["damaged", "wrong_item", "size_issue", "not_as_described", "changed_mind"]
 
 # intent -> flow_type used in the graph state (see DESIGN.md)
@@ -21,6 +22,7 @@ FLOW_TYPES: dict[str, str] = {
     "CONFIRM_COD": "COD",
     "CANCEL_COD": "COD",
     "ORDER_STATUS": "OTHER",
+    "POLICY_QUESTION": "OTHER",
     "OTHER": "OTHER",
 }
 

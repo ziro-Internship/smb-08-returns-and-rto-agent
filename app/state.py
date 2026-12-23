@@ -23,6 +23,9 @@ Status = Literal[
     "rejected_by_team",    # human said no
     "order_status",        # customer asked where their order is
     "cod_not_applicable",  # COD reply about a prepaid or already-closed order
+    "policy_question",     # general question about the rules: search the policy next
+    "policy_answer",       # we found the answer in the policy
+    "policy_not_found",    # the policy says nothing about this
     "help",                # message we couldn't place
 ]
 
@@ -53,6 +56,7 @@ class AgentState(TypedDict, total=False):
     photo_valid: bool | None
     photo_finding: str | None
     refund_amount_inr: int | None
+    policy_text: str | None          # text found by the policy search (Day 10)
 
     # --- human approval (a person sets `approved`; Day 11 turns this into interrupt()) ---
     pending_action: dict[str, Any] | None   # {"tool": ..., "args": ..., "approver": ..., "summary": ...}

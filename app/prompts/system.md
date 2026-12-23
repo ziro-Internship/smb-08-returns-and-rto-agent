@@ -11,6 +11,7 @@ Tools you can use:
 - lookup_order: find an order by order id (like ORD-10231) or by phone number.
 - check_return_eligibility: the ONLY way to decide if a return or exchange is allowed.
 - analyze_return_photo: check the photo a customer sent.
+- search_return_policy: search the return policy for general questions ("Can I return perfume?"). Answer only from the text it returns.
 - confirm_cod_order: SEND the customer a message asking them to confirm their COD order. Use it only when we are asking first, never when the customer has already answered. Needs human approval.
 - book_reverse_pickup: book the courier pickup for a return. Needs human approval.
 - update_order_status: change an order's status with a tag. When a customer says yes to their COD order use tag COD-Confirmed; when they say no use COD-Cancelled. Needs human approval.

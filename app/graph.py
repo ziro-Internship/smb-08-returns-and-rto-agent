@@ -3,6 +3,7 @@
     START --> classify --+--> lookup --+--> check_eligibility --> check_photo --> approval_gate --> reply --> END
           |              |             |                                                |
           |              |             +--> cod_step ---------------------------------->+
+          |              +--> search_policy (RAG: general policy questions) --> reply
           |              +--> reply (help / need order id)                    approved? v
           +--> lookup (agent-started COD outreach)                               execute --> reply
 
@@ -31,7 +32,11 @@ def route_start(state: AgentState) -> str:
 
 def after_classify(state: AgentState) -> str:
     """No order id yet, or nothing we handle: answer straight away. Otherwise find the order."""
-    return "reply" if state.get("status") in ("need_order_id", "help") else "lookup"
+    if state.get("status") == "policy_question":
+        return "search_policy"
+    if state.get("status") in ("need_order_id", "help"):
+        return "reply"
+    return "lookup"
 
 
 def after_lookup(state: AgentState) -> str:
@@ -75,7 +80,8 @@ def build_graph(llm=None, checkpointer=None, today: date | None = None):
         g.add_node(name, node)
 
     g.add_conditional_edges(START, route_start, ["classify", "lookup"])
-    g.add_conditional_edges("classify", after_classify, ["reply", "lookup"])
+    g.add_conditional_edges("classify", after_classify, ["reply", "lookup", "search_policy"])
+    g.add_edge("search_policy", "reply")
     g.add_conditional_edges("lookup", after_lookup, ["reply", "cod_step", "check_eligibility"])
     g.add_conditional_edges("check_eligibility", after_eligibility, ["reply", "check_photo", "approval_gate"])
     g.add_conditional_edges("check_photo", after_photo, ["reply", "approval_gate"])
@@ -83,7 +89,11 @@ def build_graph(llm=None, checkpointer=None, today: date | None = None):
     g.add_conditional_edges("approval_gate", after_gate, ["execute", "reply"])
     g.add_edge("execute", "reply")
     g.add_edge("reply", END)
-    return g.compile(checkpointer=checkpointer or MemorySaver())
+
+    # Memory (Day 10): MemorySaver keeps the state of every thread_id between messages.
+    if checkpointer is None:
+        checkpointer = MemorySaver()
+    return g.compile(checkpointer=checkpointer)
 
 
 # ---------------- helpers used by the API, the CLI and the tests ----------------

@@ -26,6 +26,7 @@ from app.tools.eligibility import check_return_eligibility
 from app.tools.logistics import create_pickup
 from app.tools.messaging import send_cod_confirmation
 from app.tools.photos import inspect_photo
+from app.tools.policy_search import search_policy
 from app.tools.shopify import apply_tag
 
 PHOTO_URL = re.compile(r"https?://\S+\.(?:jpe?g|png|webp)\b", re.IGNORECASE)
@@ -61,9 +62,17 @@ def make_nodes(llm, check_date: date | None = None) -> dict:
         intent = classify_message(text, llm)
         photo = PHOTO_URL.search(text)
 
+        # A policy question is only a side question. Return early, so the open request
+        # (order id, reason, pending approval) stays in memory.
+        if intent.intent == "POLICY_QUESTION":
+            return {"status": "policy_question", "language": intent.language}
+
         # A short follow-up like "ORD-10231" or a photo link continues the earlier request.
-        follow_up = intent.intent == "OTHER" and state.get("flow_type") in ("RETURN", "EXCHANGE") \
-            and (intent.order_id or photo)
+        # The LLM may label a bare order number as ORDER_STATUS, so we also check for real words.
+        request_is_open = state.get("flow_type") in ("RETURN", "EXCHANGE")
+        has_new_info = intent.order_id is not None or photo is not None
+        is_short = intent.intent == "OTHER" or not _has_words(text)
+        follow_up = request_is_open and has_new_info and is_short
         # Reuse the earlier order id ONLY while that request is still open (follow-up, or we asked
         # for its photo). A brand-new request without an id must ask for it, never guess.
         continuing = follow_up or state.get("status") == "need_photo"
@@ -86,6 +95,25 @@ def make_nodes(llm, check_date: date | None = None) -> dict:
         elif not needs_order:
             update["status"] = "help"
         return update
+
+    def search_policy_node(state: AgentState) -> dict:
+        """RAG step: find the policy text that answers the customer's question."""
+        question = state["messages"][-1].content
+        results = search_policy(question)
+
+        # Memory: "how many days do I have?" after talking about an order means that order's category.
+        order = state.get("order")
+        only_general = len(results) == 1 and results[0]["title"] == "all categories"
+        if order and only_general:
+            results = search_policy(order["category"])
+
+        if not results:
+            return {"policy_text": None, "status": "policy_not_found"}
+
+        texts = []
+        for result in results:
+            texts.append(result["text"])
+        return {"policy_text": " ".join(texts), "status": "policy_answer"}
 
     def lookup(state: AgentState) -> dict:
         """Python step: find the order and make sure it belongs to this customer."""
@@ -168,7 +196,7 @@ def make_nodes(llm, check_date: date | None = None) -> dict:
         return {"messages": [AIMessage(content=render_reply(state))]}
 
     return {
-        "classify": classify, "lookup": lookup, "check_eligibility": check_eligibility,
+        "classify": classify, "search_policy": search_policy_node, "lookup": lookup, "check_eligibility": check_eligibility,
         "check_photo": check_photo, "cod_step": cod_step, "approval_gate": approval_gate,
         "execute": execute, "reply": reply,
     }

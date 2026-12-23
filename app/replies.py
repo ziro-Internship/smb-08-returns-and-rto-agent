@@ -56,6 +56,16 @@ TEMPLATES: dict[str, tuple[str, str]] = {
         "Order {order_id} doesn't need a COD confirmation (it is {payment_mode}, {order_status}).",
         "Order {order_id} ke liye COD confirmation ki zaroorat nahi hai ({payment_mode}, {order_status}).",
     ),
+    "policy_answer": (
+        "Here is our policy: {policy_text}",
+        "Hamari policy yeh hai: {policy_text}",
+    ),
+    "policy_not_found": (
+        "I couldn't find that in our return policy, so I don't want to guess. "
+        "Our policy covers apparel, footwear, home, innerwear and cosmetics.",
+        "Yeh hamari return policy mein nahi mila, isliye main guess nahi karunga. "
+        "Policy mein apparel, footwear, home, innerwear aur cosmetics hain.",
+    ),
     "help": (
         "I can help with returns, exchanges and Cash on Delivery orders. Please share your order number and what you need.",
         "Main return, exchange aur COD orders mein help kar sakta hoon. Order number aur apni problem bhej dijiye.",
@@ -103,6 +113,7 @@ def render_reply(state: AgentState) -> str:
         "order_status": order.get("order_status", ""),
         "payment_mode": order.get("payment_mode", ""),
         "error": (state.get("action_result") or {}).get("error", ""),
+        "policy_text": state.get("policy_text") or "",
         "done_en": done_en,
         "done_hi": done_hi,
     }

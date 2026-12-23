@@ -23,6 +23,7 @@ from app.tools import TOOLS
 AGENT_TOOL_NAMES = [
     "lookup_order", "check_return_eligibility", "analyze_return_photo",
     "confirm_cod_order", "book_reverse_pickup", "update_order_status",
+    "search_return_policy",
 ]
 AGENT_TOOLS = [t for t in TOOLS if t.name in AGENT_TOOL_NAMES]
 
@@ -79,10 +80,28 @@ def _first_match(text: str, table: list[tuple[str, list[str]]]) -> str | None:
     return next((label for label, words in table if any(w in text for w in words)), None)
 
 
+# Phrases that mean "tell me the rules", not "return my order".
+POLICY_PHRASES = ["policy", "can i return", "can i exchange", "return ho sakta", "exchange ho sakta",
+                  "how many days", "kitne din", "return window"]
+
+
+def is_policy_question(text: str) -> bool:
+    """True for a general question about the rules. A message with an order number is never one."""
+    if ORDER_ID_PATTERN.search(text):
+        return False
+    lowered = text.lower()
+    for phrase in POLICY_PHRASES:
+        if phrase in lowered:
+            return True
+    return False
+
+
 def classify_offline(text: str) -> IntentClassification:
     """Keyword-based classifier. Used in tests and whenever the real LLM is unavailable."""
     lowered = text.lower()
     intent = _first_match(lowered, INTENT_KEYWORDS) or "OTHER"
+    if is_policy_question(text):
+        intent = "POLICY_QUESTION"
     reason = _first_match(lowered, REASON_KEYWORDS) if intent in ("REQUEST_RETURN", "REQUEST_EXCHANGE") else None
     found = ORDER_ID_PATTERN.search(text)
     language = "hinglish" if HINGLISH_WORDS & set(re.findall(r"[a-z]+", lowered)) else "english"

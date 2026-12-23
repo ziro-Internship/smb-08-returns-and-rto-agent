@@ -7,6 +7,7 @@ intent, pick exactly one:
 - CONFIRM_COD: says yes to a Cash on Delivery order ("haan confirm hai", "yes please deliver", "bhej do").
 - CANCEL_COD: does not want a Cash on Delivery order any more ("cancel kar do", "nahi chahiye ab", "ordered by mistake").
 - ORDER_STATUS: asks where an order is or when it will arrive ("parcel kab aayega", "where is my order").
+- POLICY_QUESTION: a general question about the return or exchange rules, not about one order they already have ("Can I return perfume?", "return policy kya hai", "how many days to return shoes?"). If the message has an order number, or says they want to return something they bought, use REQUEST_RETURN or REQUEST_EXCHANGE instead.
 - OTHER: anything else.
 
 order_id: the order number if the shopper wrote one (ORD-10231, ord 10231, #10231 or just 10231). Leave it empty if there is none. Never make one up.
