@@ -1,13 +1,17 @@
-# Day 14: scripted test conversations. Aim for 20+.
-# Each case: what the user says, and what a good answer must contain (case-insensitive)
-# and/or which tool must be called.
-- id: lookup-city
-  say: find Hyderabad
-  expect_tool: lookup_record
-  expect_text: [found]
+# Scripted test conversations. Day 14: grow this to 20+.
+# Each case: what the customer says, and what we expect back:
+#   expect_status:  the status the graph must end with
+#   expect_pending: the risky tool that must be waiting for a human "yes"
+#   expect_text:    words the reply must contain (upper/lower case does not matter)
+- id: policy-question
+  say: Can I return perfume?
+  expect_status: policy_answer
+  expect_text: [cannot be returned]
 - id: risky-action-asks-first
-  say: "send Ravi: your payment is due"
-  expect_pending: send_message
+  say: "ORD-10003 exchange please, the size is too small"
+  expect_status: awaiting_approval
+  expect_pending: book_reverse_pickup
 - id: small-talk
   say: hello
-  expect_text: [look up]
+  expect_status: help
+  expect_text: [order number]

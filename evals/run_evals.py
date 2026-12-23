@@ -3,37 +3,44 @@
 Run: python evals/run_evals.py
 """
 import sys
+from datetime import date
 from pathlib import Path
 
 import yaml
-from langchain_core.messages import AIMessage, HumanMessage
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from app.graph import build_graph  # noqa: E402
+from app.graph import build_graph, chat  # noqa: E402
+
+TODAY = date(2026, 12, 17)  # the synthetic orders were generated for this date
 
 
 def check(case: dict, out: dict) -> list[str]:
+    """Compare the graph's answer with what the case expects. An empty list means it passed."""
     problems = []
     reply = str(out["messages"][-1].content).lower()
     for word in case.get("expect_text", []):
         if word.lower() not in reply:
             problems.append(f"reply is missing '{word}'")
-    tools = [c["name"] for m in out["messages"] if isinstance(m, AIMessage) for c in m.tool_calls]
-    if case.get("expect_tool") and case["expect_tool"] not in tools:
-        problems.append(f"tool {case['expect_tool']} was not called")
-    if case.get("expect_pending") and (out.get("pending_action") or {}).get("name") != case["expect_pending"]:
-        problems.append(f"expected to wait for approval of {case['expect_pending']}")
+
+    expected_status = case.get("expect_status")
+    if expected_status and out.get("status") != expected_status:
+        problems.append(f"status is {out.get('status')}, expected {expected_status}")
+
+    expected_tool = case.get("expect_pending")
+    pending_action = out.get("pending_action") or {}
+    if expected_tool and pending_action.get("tool") != expected_tool:
+        problems.append(f"expected to wait for approval of {expected_tool}")
     return problems
 
 
 def main() -> int:
     cases = yaml.safe_load((ROOT / "evals" / "conversations.yaml").read_text(encoding="utf-8"))
-    graph = build_graph()
+    graph = build_graph(today=TODAY)
     rows, passed = [], 0
     for case in cases:
-        out = graph.invoke({"messages": [HumanMessage(content=case["say"])]}, {"configurable": {"thread_id": f"eval-{case['id']}"}})
+        out = chat(graph, f"eval-{case['id']}", case["say"])
         problems = check(case, out)
         passed += not problems
         rows.append(f"| {case['id']} | {'PASS' if not problems else 'FAIL'} | {'; '.join(problems)} |")
