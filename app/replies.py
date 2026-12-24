@@ -45,8 +45,8 @@ TEMPLATES: dict[str, tuple[str, str]] = {
         "Team ne {order_id} approve kar diya, lekin: {error}",
     ),
     "rejected_by_team": (
-        "Sorry, our team couldn't approve the request for {order_id}. Reply here if you have any questions.",
-        "Sorry, team {order_id} ki request approve nahi kar payi. Koi sawaal ho toh yahan reply kijiye.",
+        "Sorry, our team couldn't approve the request for {order_id}. {rejection_note}Reply here if you have any questions.",
+        "Sorry, team {order_id} ki request approve nahi kar payi. {rejection_note}Koi sawaal ho toh yahan reply kijiye.",
     ),
     "order_status": (
         "Order {order_id} ({product}) is currently: {order_status}.",
@@ -65,6 +65,14 @@ TEMPLATES: dict[str, tuple[str, str]] = {
         "Our policy covers apparel, footwear, home, innerwear and cosmetics.",
         "Yeh hamari return policy mein nahi mila, isliye main guess nahi karunga. "
         "Policy mein apparel, footwear, home, innerwear aur cosmetics hain.",
+    ),
+    "invalid_message": (
+        "Sorry, I couldn't read that message. Please send a short text about your order.",
+        "Sorry, yeh message samajh nahi aaya. Apne order ke baare mein chhota sa message bhejiye.",
+    ),
+    "bad_order_id": (
+        "That order number doesn't look right. It should be ORD- and 5 digits, like ORD-10231. Please check and send it again.",
+        "Order number sahi nahi lag raha. Yeh ORD- aur 5 digits hota hai, jaise ORD-10231. Please check karke dobara bhejiye.",
     ),
     "help": (
         "I can help with returns, exchanges and Cash on Delivery orders. Please share your order number and what you need.",
@@ -103,7 +111,11 @@ def render_reply(state: AgentState) -> str:
     order = state.get("order") or {}
     exchange = state.get("request_type") == "exchange"
     done_en, done_hi = _done_text(state)
+    rejection_note = ""
+    if state.get("rejection_note"):
+        rejection_note = f"Reason: {state['rejection_note']}. "
     facts = {
+        "rejection_note": rejection_note,
         "order_id": state.get("order_id") or "",
         "eligibility_reason": state.get("eligibility_reason") or "",
         "request_word": "exchanged" if exchange else "returned",

@@ -1,4 +1,6 @@
 """HTTP API for the agent (Day 12 will add Telegram on top). Run: uvicorn app.api:app --reload"""
+from typing import Literal
+
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
@@ -21,6 +23,8 @@ class ChatIn(BaseModel):
 class ApproveIn(BaseModel):
     thread_id: str = Field(min_length=1, max_length=100)
     approve: bool
+    reviewer: Literal["ops_executive", "founder"] = "ops_executive"
+    note: str | None = Field(default=None, max_length=300)  # reason for a "no"
 
 
 def _out(state: dict) -> dict:
@@ -44,5 +48,8 @@ def approve(body: ApproveIn):
     state = graph.get_state({"configurable": {"thread_id": body.thread_id}}).values
     if not state.get("pending_action"):
         return {"reply": "Nothing is waiting for approval.", "status": state.get("status"), "pending_action": None}
-    out = approve_action(graph, body.thread_id) if body.approve else reject_action(graph, body.thread_id)
+    if body.approve:
+        out = approve_action(graph, body.thread_id, body.reviewer)
+    else:
+        out = reject_action(graph, body.thread_id, body.reviewer, body.note)
     return _out(out)

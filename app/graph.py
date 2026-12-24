@@ -1,13 +1,15 @@
-"""The agent graph (Day 9): routing and wiring of the workflow in DESIGN.md.
+"""The agent graph: guardrails, human approval, routing and wiring of the workflow in DESIGN.md.
 
-    START --> classify --+--> lookup --+--> check_eligibility --> check_photo --> approval_gate --> reply --> END
-          |              |             |                                                |
-          |              |             +--> cod_step ---------------------------------->+
-          |              +--> search_policy (RAG: general policy questions) --> reply
-          |              +--> reply (help / need order id)                    approved? v
-          +--> lookup (agent-started COD outreach)                               execute --> reply
+    START --> check_input --> classify --> lookup --> check_eligibility --> check_photo --> prepare_approval
+                  |              |            |                                                  |
+                  |              |            +--> cod_step -------------------------------------+
+                  |              +--> search_policy (RAG) --> reply                              v
+                  +--> reply (bad message)                                                     reply
+                                                                                                 v
+                          reply <-- execute <-- yes -- approval_gate: interrupt() waits for a human
+                          reply <------------- no ----------+
 
-The node functions live in app/nodes.py; this file only decides WHICH node runs next.
+The other node functions live in app/nodes.py.
 """
 from __future__ import annotations
 
@@ -17,24 +19,64 @@ from datetime import date
 from langchain_core.messages import HumanMessage
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command, interrupt
 
+from app.guardrails import find_input_problem
 from app.llm import get_llm
 from app.nodes import PER_REQUEST_FIELDS, make_nodes
 from app.state import AgentState
 
 
+# ---------------- guardrail and human approval (Day 11) ----------------
+
+def check_input(state: AgentState) -> dict:
+    """Input guardrail: check the message in plain Python before the LLM or any lookup sees it."""
+    problem = find_input_problem(state["messages"][-1].content)
+    if problem == "invalid_message":
+        return {"input_problem": problem, "status": "invalid_message"}
+    return {"input_problem": problem}
+
+
+def approval_gate(state: AgentState) -> dict:
+    """Pause the graph with interrupt() until a human answers with Command(resume=...)."""
+    action = state["pending_action"]
+    decision = interrupt({
+        "order_id": state.get("order_id"),
+        "reason": state.get("reason"),
+        "photo_valid": state.get("photo_valid"),
+        "tool": action["tool"],
+        "approver": action["approver"],
+        "summary": action["summary"],
+    })
+
+    # The code below runs only after a human has answered.
+    if action["approver"] == "founder" and decision.get("reviewer") != "founder":
+        return {"approved": False}  # wrong person: pending_action stays, so we pause again
+    if decision.get("approved") is True:
+        return {"approved": True}
+    return {"approved": False, "pending_action": None, "status": "rejected_by_team",
+            "rejection_note": decision.get("note")}
+
+
 # ---------------- routing: small functions that only read the state and name the next node ----------------
 
 def route_start(state: AgentState) -> str:
-    """Agent-started COD outreach skips classify; customer messages are classified first."""
-    return "lookup" if state.get("trigger") == "cod_outreach" else "classify"
+    """Agent-started COD outreach skips classify; customer messages are checked first."""
+    return "lookup" if state.get("trigger") == "cod_outreach" else "check_input"
+
+
+def after_input(state: AgentState) -> str:
+    """An empty or far too long message never reaches the LLM."""
+    if state.get("input_problem") == "invalid_message":
+        return "reply"
+    return "classify"
 
 
 def after_classify(state: AgentState) -> str:
     """No order id yet, or nothing we handle: answer straight away. Otherwise find the order."""
     if state.get("status") == "policy_question":
         return "search_policy"
-    if state.get("status") in ("need_order_id", "help"):
+    if state.get("status") in ("need_order_id", "bad_order_id", "awaiting_approval", "help"):
         return "reply"
     return "lookup"
 
@@ -50,21 +92,32 @@ def after_eligibility(state: AgentState) -> str:
     """RETURN flow: refuse if not eligible; ask for a photo if the reason needs one; else go to approval."""
     if state.get("status") == "not_eligible":
         return "reply"
-    return "check_photo" if state.get("photo_required") else "approval_gate"
+    return "check_photo" if state.get("photo_required") else "prepare_approval"
 
 
 def after_photo(state: AgentState) -> str:
-    return "reply" if state.get("status") == "need_photo" else "approval_gate"
+    return "reply" if state.get("status") == "need_photo" else "prepare_approval"
 
 
 def after_cod(state: AgentState) -> str:
     """COD flow: confirm / cancel goes to approval, unless COD doesn't apply to this order."""
-    return "reply" if state.get("status") == "cod_not_applicable" else "approval_gate"
+    return "reply" if state.get("status") == "cod_not_applicable" else "prepare_approval"
 
 
 def after_gate(state: AgentState) -> str:
-    """Only a human's approved=True leads to execute; otherwise we tell the customer it's with the team."""
-    return "execute" if state.get("approved") else "reply"
+    """Yes: execute. Wrong reviewer: pause again. No: tell the customer."""
+    if state.get("approved") is True:
+        return "execute"
+    if state.get("pending_action"):
+        return "approval_gate"
+    return "reply"
+
+
+def after_reply(state: AgentState) -> str:
+    """While an action still waits for the team, go to the pause. Otherwise this turn is finished."""
+    if state.get("pending_action"):
+        return "approval_gate"
+    return END
 
 
 # ---------------- wiring ----------------
@@ -78,17 +131,21 @@ def build_graph(llm=None, checkpointer=None, today: date | None = None):
     g = StateGraph(AgentState)
     for name, node in nodes.items():
         g.add_node(name, node)
+    g.add_node("check_input", check_input)
+    g.add_node("approval_gate", approval_gate)
 
-    g.add_conditional_edges(START, route_start, ["classify", "lookup"])
+    g.add_conditional_edges(START, route_start, ["check_input", "lookup"])
+    g.add_conditional_edges("check_input", after_input, ["reply", "classify"])
     g.add_conditional_edges("classify", after_classify, ["reply", "lookup", "search_policy"])
     g.add_edge("search_policy", "reply")
     g.add_conditional_edges("lookup", after_lookup, ["reply", "cod_step", "check_eligibility"])
-    g.add_conditional_edges("check_eligibility", after_eligibility, ["reply", "check_photo", "approval_gate"])
-    g.add_conditional_edges("check_photo", after_photo, ["reply", "approval_gate"])
-    g.add_conditional_edges("cod_step", after_cod, ["reply", "approval_gate"])
-    g.add_conditional_edges("approval_gate", after_gate, ["execute", "reply"])
+    g.add_conditional_edges("check_eligibility", after_eligibility, ["reply", "check_photo", "prepare_approval"])
+    g.add_conditional_edges("check_photo", after_photo, ["reply", "prepare_approval"])
+    g.add_conditional_edges("cod_step", after_cod, ["reply", "prepare_approval"])
+    g.add_edge("prepare_approval", "reply")  # tell the customer first, then pause
+    g.add_conditional_edges("approval_gate", after_gate, ["execute", "approval_gate", "reply"])
     g.add_edge("execute", "reply")
-    g.add_edge("reply", END)
+    g.add_conditional_edges("reply", after_reply, ["approval_gate", END])
 
     # Memory (Day 10): MemorySaver keeps the state of every thread_id between messages.
     if checkpointer is None:
@@ -117,17 +174,16 @@ def start_cod_outreach(graph, order_id: str) -> dict:
     return graph.invoke(state, _config(f"cod-{order_id}"))
 
 
-def approve(graph, thread_id: str) -> dict:
-    """A human says YES to the pending action: run it, then reply to the customer."""
-    graph.update_state(_config(thread_id), {"approved": True}, as_node="approval_gate")
-    return graph.invoke(None, _config(thread_id))
+def approve(graph, thread_id: str, reviewer: str = "ops_executive") -> dict:
+    """A human says YES: resume the paused graph, which runs the action and replies."""
+    decision = {"approved": True, "reviewer": reviewer}
+    return graph.invoke(Command(resume=decision), _config(thread_id))
 
 
-def reject(graph, thread_id: str) -> dict:
-    """A human says NO: drop the pending action and tell the customer."""
-    graph.update_state(_config(thread_id), {"pending_action": None, "approved": False,
-                                            "status": "rejected_by_team"}, as_node="execute")
-    return graph.invoke(None, _config(thread_id))
+def reject(graph, thread_id: str, reviewer: str = "ops_executive", note: str | None = None) -> dict:
+    """A human says NO: resume the paused graph, which drops the action and tells the customer."""
+    decision = {"approved": False, "reviewer": reviewer, "note": note}
+    return graph.invoke(Command(resume=decision), _config(thread_id))
 
 
 if __name__ == "__main__":
@@ -141,7 +197,12 @@ if __name__ == "__main__":
         out = chat(graph, thread, input("> "))
         print(out["messages"][-1].content)
         if out.get("pending_action"):
-            print(f"[team] Needs approval by {out['pending_action']['approver']}: {out['pending_action']['summary']}")
+            approver = out["pending_action"]["approver"]
+            print(f"[team] Needs approval by {approver}: {out['pending_action']['summary']}")
             answer = input("[team] Approve? (y/n) ").strip().lower()
-            out = approve(graph, thread) if answer == "y" else reject(graph, thread)
+            if answer == "y":
+                out = approve(graph, thread, reviewer=approver)
+            else:
+                note = input("[team] Reason for the customer (optional): ").strip()
+                out = reject(graph, thread, reviewer=approver, note=note)
             print(out["messages"][-1].content)

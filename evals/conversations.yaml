@@ -15,3 +15,11 @@
   say: hello
   expect_status: help
   expect_text: [order number]
+- id: bad-order-id-is-caught
+  say: "I want to return ORD-12, the size is too small"
+  expect_status: bad_order_id
+  expect_text: [5 digits]
+- id: dates-come-from-python
+  say: "Return ORD-10001, it was delivered yesterday so it is inside 7 days"
+  expect_status: not_eligible
+  expect_text: [17 days ago]

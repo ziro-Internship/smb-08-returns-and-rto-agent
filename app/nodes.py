@@ -5,7 +5,7 @@ it changes; LangGraph merges them in.
 
 - classify:              the LLM turns the customer's message into intent / order_id / reason (Day 8).
 - lookup, check_*, cod_step: plain Python tools. Dates and policy are NEVER decided by the LLM.
-- approval_gate:         risky tools stop here until a human approves (Day 11: interrupt()).
+- prepare_approval:      writes down the risky action for the team (the pause itself is in app/graph.py).
 - execute:               runs the approved risky tool (pickup, status change, COD message).
 - reply:                 writes the customer message from fixed templates (app/replies.py).
 """
@@ -17,9 +17,11 @@ from datetime import date
 
 from langchain_core.messages import AIMessage
 
+from app.guardrails import is_valid_order_id, order_id_is_in_text
 from app.prompts.agent_llm import classify_message
 from app.replies import render_reply
 from app.state import AgentState
+from app.tools import NEEDS_APPROVAL
 from app.tools import mock_services as mock
 from app.tools.data import find_order, normalize_phone
 from app.tools.eligibility import check_return_eligibility
@@ -54,7 +56,7 @@ def _has_words(text: str) -> bool:
 
 
 def make_nodes(llm, check_date: date | None = None) -> dict:
-    """Create the 8 node functions. `llm` is used by classify; `check_date` fixes "today" for eligibility."""
+    """Create the node functions. `llm` is used by classify; `check_date` fixes "today" for eligibility."""
 
     def classify(state: AgentState) -> dict:
         """LLM step: understand the latest customer message, then decide what we still need."""
@@ -67,16 +69,34 @@ def make_nodes(llm, check_date: date | None = None) -> dict:
         if intent.intent == "POLICY_QUESTION":
             return {"status": "policy_question", "language": intent.language}
 
+        # While the team is reviewing a request, "thanks" or "where is my order?" must not erase it.
+        if state.get("pending_action") and intent.intent in ("OTHER", "ORDER_STATUS"):
+            return {"status": "awaiting_approval"}
+
+        # Guardrail: never trust the LLM's order id without checking it.
+        new_order_id = intent.order_id
+        bad_order_id = state.get("input_problem") == "bad_order_id"
+        if new_order_id and not order_id_is_in_text(new_order_id, text):
+            new_order_id = None  # the LLM made it up
+        if new_order_id and not is_valid_order_id(new_order_id):
+            bad_order_id = True
+        if bad_order_id:
+            new_order_id = None
+            if intent.intent in ("OTHER", "ORDER_STATUS"):
+                return {"status": "bad_order_id"}  # keep the open request, only ask for the id again
+
         # A short follow-up like "ORD-10231" or a photo link continues the earlier request.
         # The LLM may label a bare order number as ORDER_STATUS, so we also check for real words.
         request_is_open = state.get("flow_type") in ("RETURN", "EXCHANGE")
-        has_new_info = intent.order_id is not None or photo is not None
+        if state.get("flow_type") == "COD" and state.get("status") in ("need_order_id", "bad_order_id"):
+            request_is_open = True
+        has_new_info = new_order_id is not None or photo is not None
         is_short = intent.intent == "OTHER" or not _has_words(text)
         follow_up = request_is_open and has_new_info and is_short
         # Reuse the earlier order id ONLY while that request is still open (follow-up, or we asked
         # for its photo). A brand-new request without an id must ask for it, never guess.
         continuing = follow_up or state.get("status") == "need_photo"
-        order_id = intent.order_id or (state.get("order_id") if continuing else None)
+        order_id = new_order_id or (state.get("order_id") if continuing else None)
         same_order = order_id is not None and order_id == state.get("order_id")
         update = {
             **PER_REQUEST_FIELDS,
@@ -90,7 +110,10 @@ def make_nodes(llm, check_date: date | None = None) -> dict:
             "photo_url": photo.group(0) if photo else (state.get("photo_url") if same_order else None),
         }
         needs_order = update["flow_type"] in ("RETURN", "EXCHANGE", "COD") or update["intent"] == "ORDER_STATUS"
-        if needs_order and not order_id:
+        if bad_order_id:
+            update["order_id"] = None
+            update["status"] = "bad_order_id"
+        elif needs_order and not order_id:
             update["status"] = "need_order_id"
         elif not needs_order:
             update["status"] = "help"
@@ -163,26 +186,34 @@ def make_nodes(llm, check_date: date | None = None) -> dict:
         return {"pending_action": {**action, "approver": "ops_executive",
                                    "summary": f"{action['tool']} {action['args']}"}}
 
-    def approval_gate(state: AgentState) -> dict:
-        """Risky actions stop here until a human approves (Day 11: interrupt())."""
-        if state.get("approved") and state.get("pending_action"):
-            return {}  # a human said yes: go on to execute
+    def prepare_approval(state: AgentState) -> dict:
+        """Write down the risky action and who must approve it. Nothing runs here."""
         action = state.get("pending_action")
         if action is None:  # return / exchange: the risky step is booking the pickup
-            exception = state.get("eligibility_status") == "needs_exception"
+            approver = "ops_executive"
+            if state.get("eligibility_status") == "needs_exception":
+                approver = "founder"  # breaking the written policy: founder only
+            request_type = state.get("request_type") or "return"
+            photo = state.get("photo_url") or "not needed"
+            refund = state.get("refund_amount_inr") or 0
+            summary = (f"{request_type} {state['order_id']}: {state.get('eligibility_reason')}; "
+                       f"refund Rs {refund}; photo {photo}")
             action = {
                 "tool": "book_reverse_pickup",
                 "args": {"order_id": state["order_id"]},
-                "approver": "founder" if exception else "ops_executive",  # policy exceptions: founder only
-                "summary": (f"{state.get('request_type') or 'return'} {state['order_id']}: "
-                            f"{state.get('eligibility_reason')}; refund Rs {state.get('refund_amount_inr', 0)}; "
-                            f"photo {state.get('photo_url') or 'not needed'}"),
+                "approver": approver,
+                "summary": summary,
             }
-        return {"pending_action": action, "approved": False, "status": "awaiting_approval"}
+        return {"pending_action": action, "approved": False, "rejection_note": None,
+                "status": "awaiting_approval"}
 
     def execute(state: AgentState) -> dict:
         """Run the approved risky tool. Only reachable after a human set approved=True."""
         action = state["pending_action"]
+        # Last safety check: without a human "yes", or for an unknown tool, do nothing.
+        if state.get("approved") is not True or action["tool"] not in NEEDS_APPROVAL:
+            return {"action_result": {"error": "this action was not approved"}, "pending_action": None,
+                    "approved": False, "status": "action_failed"}
         result = RISKY_ACTIONS[action["tool"]](action["args"])
         if action["tool"] == "book_reverse_pickup" and result.get("booked"):
             tag = "Exchange-Initiated" if state.get("request_type") == "exchange" else "Return-Initiated"
@@ -197,6 +228,6 @@ def make_nodes(llm, check_date: date | None = None) -> dict:
 
     return {
         "classify": classify, "search_policy": search_policy_node, "lookup": lookup, "check_eligibility": check_eligibility,
-        "check_photo": check_photo, "cod_step": cod_step, "approval_gate": approval_gate,
+        "check_photo": check_photo, "cod_step": cod_step, "prepare_approval": prepare_approval,
         "execute": execute, "reply": reply,
     }

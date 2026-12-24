@@ -26,6 +26,8 @@ Status = Literal[
     "policy_question",     # general question about the rules: search the policy next
     "policy_answer",       # we found the answer in the policy
     "policy_not_found",    # the policy says nothing about this
+    "invalid_message",     # empty or far too long
+    "bad_order_id",        # the order number has the wrong format
     "help",                # message we couldn't place
 ]
 
@@ -58,9 +60,13 @@ class AgentState(TypedDict, total=False):
     refund_amount_inr: int | None
     policy_text: str | None          # text found by the policy search (Day 10)
 
-    # --- human approval (a person sets `approved`; Day 11 turns this into interrupt()) ---
+    # --- guardrails (Day 11) ---
+    input_problem: str | None        # what check_input found: invalid_message / bad_order_id / None
+
+    # --- human approval (set only from the reviewer's answer to interrupt()) ---
     pending_action: dict[str, Any] | None   # {"tool": ..., "args": ..., "approver": ..., "summary": ...}
     approved: bool | None
+    rejection_note: str | None              # why the team said no (shown to the customer)
     action_result: dict | None              # what the risky tool returned after approval
 
     # --- where we are ---
