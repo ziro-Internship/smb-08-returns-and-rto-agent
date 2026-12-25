@@ -37,6 +37,7 @@ pip install -r requirements.txt
 cp .env.example .env            # add your model + key (optional: works offline without)
 python scripts/generate_data.py --rows 200
 python -m app.graph             # chat in the terminal
+python -m app.telegram_bot      # chat in Telegram (needs TELEGRAM_BOT_TOKEN in .env)
 uvicorn app.api:app --reload    # or run the API on http://localhost:8000
 ```
 
@@ -62,7 +63,7 @@ Live demo: <link> · Demo video: <link>
 | `app/tools/` + `tests/` | Tools with tests | 6-7 |
 | `app/prompts/`, `app/llm.py` | Prompts and model | 8 |
 | `app/graph.py`, `app/state.py` | The agent graph | 9-11 |
-| `app/api.py` | Channel / API | 12 |
+| `app/api.py`, `app/telegram_bot.py` | Channel / API | 12 |
 | `EVALS.md`, `evals/` | Test conversations and pass rate | 14-15 |
 | `Dockerfile`, `docker-compose.yml` | Deploy | 16 |
 | `ADOPTION.md`, `config/client.yaml` | Adoption kit | 17 |
