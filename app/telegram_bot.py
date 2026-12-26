@@ -122,6 +122,9 @@ def handle_button(graph, button: dict) -> None:
         state = reject(graph, thread_id, reviewer=approver)
     send_message(waiting["customer_chat"], state["messages"][-1].content)
     send_message(waiting["reviewer_chat"], f"You chose {decision}. Result: {state['status']}")
+    result = state.get("action_result") or {}
+    if "team_warning" in result:
+        send_message(waiting["reviewer_chat"], f"Pickup booked, but please check the order: {result['team_warning']}")
 
 
 # ---------------- the customer's messages ----------------

@@ -20,15 +20,14 @@ Built in the Ziro.digital 20-Day Agent Internship.
 
 ## How it works
 
-_Coming on Day 5 with DESIGN.md: the graph diagram, state, tools and approval steps._
-
-
-## How it works
-<Short explanation + the graph diagram from DESIGN.md.>
+The LLM only understands the message. Python checks the order and the policy, and a human approves risky actions.
 
 ```
-START -> agent -> (tool call?) -> approval -> tools -> agent -> END
+START -> check message -> understand (LLM) -> find order -> check policy -> check photo
+      -> human approval -> book pickup -> reply
 ```
+
+The full diagram is in [DESIGN.md](DESIGN.md).
 
 ## Run it
 ```bash

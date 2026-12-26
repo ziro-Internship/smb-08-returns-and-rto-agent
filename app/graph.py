@@ -21,7 +21,7 @@ from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 
-from app.guardrails import find_input_problem
+from app.guardrails import find_input_problem, is_wrong_number
 from app.llm import get_llm
 from app.nodes import PER_REQUEST_FIELDS, make_nodes
 from app.state import AgentState
@@ -31,9 +31,13 @@ from app.state import AgentState
 
 def check_input(state: AgentState) -> dict:
     """Input guardrail: check the message in plain Python before the LLM or any lookup sees it."""
-    problem = find_input_problem(state["messages"][-1].content)
-    if problem == "invalid_message":
-        return {"input_problem": problem, "status": "invalid_message"}
+    text = state["messages"][-1].content
+    problem = find_input_problem(text)
+    if problem in ("invalid_message", "many_orders"):
+        return {"input_problem": problem, "status": problem}
+    # We asked for the order number and got only "123": that is a wrong order number.
+    if state.get("status") in ("need_order_id", "bad_order_id") and is_wrong_number(text):
+        problem = "bad_order_id"
     return {"input_problem": problem}
 
 
@@ -66,8 +70,8 @@ def route_start(state: AgentState) -> str:
 
 
 def after_input(state: AgentState) -> str:
-    """An empty or far too long message never reaches the LLM."""
-    if state.get("input_problem") == "invalid_message":
+    """An empty or far too long message, or one about many orders, never reaches the LLM."""
+    if state.get("input_problem") in ("invalid_message", "many_orders"):
         return "reply"
     return "classify"
 
@@ -76,7 +80,7 @@ def after_classify(state: AgentState) -> str:
     """No order id yet, or nothing we handle: answer straight away. Otherwise find the order."""
     if state.get("status") == "policy_question":
         return "search_policy"
-    if state.get("status") in ("need_order_id", "bad_order_id", "awaiting_approval", "help"):
+    if state.get("status") in ("need_order_id", "bad_order_id", "need_photo", "awaiting_approval", "help"):
         return "reply"
     return "lookup"
 

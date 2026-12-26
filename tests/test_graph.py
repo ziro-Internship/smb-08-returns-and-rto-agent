@@ -3,7 +3,7 @@
 Offline (keyword classifier), with a fixed "today" that matches our synthetic data.
 Each test uses its own thread_id, like a separate customer chat.
 """
-from datetime import date, timedelta
+from datetime import date
 
 import pytest
 

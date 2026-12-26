@@ -74,6 +74,10 @@ TEMPLATES: dict[str, tuple[str, str]] = {
         "That order number doesn't look right. It should be ORD- and 5 digits, like ORD-10231. Please check and send it again.",
         "Order number sahi nahi lag raha. Yeh ORD- aur 5 digits hota hai, jaise ORD-10231. Please check karke dobara bhejiye.",
     ),
+    "many_orders": (
+        "I can help with one order at a time. Please send one order number and what you need for it.",
+        "Main ek baar mein ek order mein help kar sakta hoon. Ek order number aur uski problem bhej dijiye.",
+    ),
     "help": (
         "I can help with returns, exchanges and Cash on Delivery orders. Please share your order number and what you need.",
         "Main return, exchange aur COD orders mein help kar sakta hoon. Order number aur apni problem bhej dijiye.",

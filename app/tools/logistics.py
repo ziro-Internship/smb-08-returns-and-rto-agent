@@ -11,6 +11,7 @@ from langchain_core.tools import tool
 
 from app.tools import mock_services as mock
 from app.tools.data import find_order, load_pincodes
+from app.tools.retry import call_with_retry
 
 
 def next_working_day(day: date) -> date:
@@ -48,8 +49,12 @@ def create_pickup(order_id: str, today: date | None = None) -> dict:
         "pickup_date": next_working_day(today or date.today()).isoformat(),
         "pickup_city": area["city"],
     }
-    mock.PICKUPS[oid] = booking
-    return booking
+    try:
+        return call_with_retry(mock.save_pickup, oid, booking)
+    except mock.ServiceDown:
+        return {"booked": False, "status": "SERVICE_DOWN", "order_id": oid,
+                "error": "the courier service is not responding, so we couldn't confirm your pickup. "
+                         "Please send your request again in a few minutes."}
 
 
 @tool

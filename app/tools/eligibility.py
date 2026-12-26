@@ -10,6 +10,7 @@ from datetime import date
 
 from langchain_core.tools import tool
 
+from app.tools import mock_services as mock
 from app.tools.data import find_order, load_policy
 
 # Reasons where we need a photo as proof before anything goes ahead.
@@ -88,6 +89,9 @@ def check_return_eligibility(order_id: str, request_type: str = "return", reason
     if order is None:
         return json.dumps({"order_id": order_id, "eligible": False, "eligibility_status": "not_found",
                            "eligibility_reason": f"No order found for {order_id!r}."})
+    if order["order_id"] in mock.PICKUPS:  # don't ask the team to approve the same thing twice
+        why = "a pickup is already booked for this order"
+        return json.dumps(_result(order, "not_eligible", why))
     check_date = date.fromisoformat(today) if today else date.today()
     result = evaluate_eligibility(order, load_policy(), request_type.lower(), reason.lower(), check_date)
     return json.dumps(result)

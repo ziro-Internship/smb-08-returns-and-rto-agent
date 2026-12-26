@@ -20,7 +20,7 @@ def inspect_photo(photo_url: str, reason: str = "") -> dict:
     url = (photo_url or "").strip()
     if not url:
         return {"valid": False, "photo_present": False, "label_detected": False,
-                "finding": "No photo received. Ask the customer to send a clear photo of the product."}
+                "finding": "No photo received. Please send a clear photo of the product."}
 
     parts = urlparse(url)
     path = parts.path.lower()
@@ -31,10 +31,10 @@ def inspect_photo(photo_url: str, reason: str = "") -> dict:
     # Mock "vision": file names containing these words simulate a bad photo.
     if "blurry" in path:
         return {"valid": False, "photo_present": True, "label_detected": False,
-                "finding": "Photo is too blurry. Ask for a clearer photo in good light."}
+                "finding": "Photo is too blurry. Please send a clearer photo in good light."}
     label_detected = "nolabel" not in path
     finding = "Photo received, product tag visible." if label_detected else \
-        "Photo received, but the product tag/label is not visible. Ask for a photo showing the tag."
+        "Photo received, but the product tag/label is not visible. Please send a photo showing the tag."
     if reason:
         finding += f" Customer reported: {reason}. A human will review the photo before approval."
     return {"valid": label_detected, "photo_present": True, "label_detected": label_detected, "finding": finding}

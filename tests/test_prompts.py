@@ -10,7 +10,7 @@ from langchain_core.messages import AIMessage
 from pydantic import ValidationError
 
 from app.llm import OfflineLLM
-from app.prompts.agent_llm import AGENT_TOOLS, build_agent_chain, classify_message, classify_offline
+from app.prompts.agent_llm import build_agent_chain, classify_message, classify_offline
 from app.prompts.schemas import IntentClassification
 from app.prompts.system import CLASSIFY_PROMPT, SYSTEM_PROMPT
 from app.tools import TOOLS
@@ -108,13 +108,13 @@ class RecordingChatModel(FakeMessagesListChatModel):
         return super()._generate(messages, *args, **kwargs)
 
 
-def test_agent_chain_binds_the_six_tools_and_sends_the_system_prompt():
+def test_agent_chain_binds_all_tools_and_sends_the_system_prompt():
     fake = RecordingChatModel(responses=[AIMessage(content="", tool_calls=[
         {"name": "lookup_order", "args": {"order_id": "ORD-10231"}, "id": "call_1"}])])
     chain = build_agent_chain(fake)
     reply = chain.invoke({"messages": [("human", "Where is ORD-10231?")]})
 
-    assert sorted(fake.bound_tool_names) == sorted(t.name for t in AGENT_TOOLS)
+    assert sorted(fake.bound_tool_names) == sorted(t.name for t in TOOLS)
     assert "lookup_record" not in fake.bound_tool_names  # Ziro's example tools are not given to the agent
     assert fake.seen_messages[0].content == SYSTEM_PROMPT
     assert reply.tool_calls[0]["name"] == "lookup_order"

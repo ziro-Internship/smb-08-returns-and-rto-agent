@@ -11,6 +11,7 @@ from langchain_core.tools import tool
 
 from app.tools import mock_services as mock
 from app.tools.data import find_order
+from app.tools.retry import call_with_retry
 
 # tag -> (new status, statuses it may come from, COD orders only?)
 TAG_RULES: dict[str, tuple[str, set[str], bool]] = {
@@ -39,10 +40,14 @@ def apply_tag(order_id: str, tag: str) -> dict:
         return {"updated": False, "order_id": oid,
                 "error": f"Can't apply {tag} to an order that is {old_status}."}
 
-    mock.STATUS_UPDATES[oid] = new_status
-    mock.ORDER_TAGS.setdefault(oid, []).append(tag)
+    try:
+        tags = call_with_retry(mock.save_status, oid, new_status, tag)
+    except mock.ServiceDown:
+        return {"updated": False, "order_id": oid,
+                "error": "our store system is not responding, so the order was not updated. "
+                         "Please try again in a few minutes."}
     return {"updated": True, "order_id": oid, "old_status": old_status,
-            "new_status": new_status, "tags": mock.ORDER_TAGS[oid]}
+            "new_status": new_status, "tags": tags}
 
 
 @tool

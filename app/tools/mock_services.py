@@ -13,6 +13,38 @@ PICKUPS: dict[str, dict] = {}           # order_id -> booked pickup (Shiprocket 
 STATUS_UPDATES: dict[str, str] = {}     # order_id -> new status (Shopify mock)
 ORDER_TAGS: dict[str, list[str]] = {}   # order_id -> tags like "COD-Confirmed" (Shopify mock)
 
+# Pretend a service is down: {"courier": 2} makes the next 2 courier calls fail (used by the tests).
+FAILURES: dict[str, int] = {}
+
+
+class ServiceDown(Exception):
+    """An outside service did not answer (timeout or server error)."""
+
+
+def fail_if_down(service: str) -> None:
+    """Raise ServiceDown while this service still has pretend failures left."""
+    if FAILURES.get(service, 0) > 0:
+        FAILURES[service] -= 1
+        raise ServiceDown(service)
+
+
+def save_pickup(order_id: str, booking: dict) -> dict:
+    """The Shiprocket call. A repeated call for the same order returns the first booking."""
+    fail_if_down("courier")
+    if order_id not in PICKUPS:
+        PICKUPS[order_id] = booking
+    return PICKUPS[order_id]
+
+
+def save_status(order_id: str, new_status: str, tag: str) -> list[str]:
+    """The Shopify call. Saves the new status and returns the order's tags."""
+    fail_if_down("store")
+    STATUS_UPDATES[order_id] = new_status
+    tags = ORDER_TAGS.setdefault(order_id, [])
+    if tag not in tags:
+        tags.append(tag)
+    return tags
+
 
 def reset() -> None:
     """Forget every mock action. Tests call this so one test can't affect another."""
@@ -20,6 +52,7 @@ def reset() -> None:
     PICKUPS.clear()
     STATUS_UPDATES.clear()
     ORDER_TAGS.clear()
+    FAILURES.clear()
 
 
 def new_id(prefix: str, length: int = 8) -> str:

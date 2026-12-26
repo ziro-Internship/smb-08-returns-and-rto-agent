@@ -40,12 +40,21 @@ PER_REQUEST_FIELDS = {
     "pending_action": None, "approved": False, "action_result": None, "status": None,
 }
 
-# Which function runs each risky tool after approval.
-RISKY_ACTIONS = {
-    "book_reverse_pickup": lambda args: create_pickup(args["order_id"]),
-    "update_order_status": lambda args: apply_tag(args["order_id"], args["tag"]),
-    "confirm_cod_order": lambda args: send_cod_confirmation(args["order_id"]),
-}
+
+def run_risky_tool(tool_name: str, args: dict) -> dict:
+    """Run the one risky tool the team approved."""
+    if tool_name == "book_reverse_pickup":
+        return create_pickup(args["order_id"])
+    if tool_name == "update_order_status":
+        return apply_tag(args["order_id"], args["tag"])
+    if tool_name == "confirm_cod_order":
+        return send_cod_confirmation(args["order_id"])
+    return {"error": "unknown action"}
+
+
+def _is_waiting_for_photo(state: AgentState) -> bool:
+    """True while we need a photo and don't have a good one yet."""
+    return state.get("photo_required") is True and state.get("photo_valid") is False
 
 
 def _has_words(text: str) -> bool:
@@ -73,6 +82,13 @@ def make_nodes(llm, check_date: date | None = None) -> dict:
         if state.get("pending_action") and intent.intent in ("OTHER", "ORDER_STATUS"):
             return {"status": "awaiting_approval"}
 
+        # We asked for a photo and got something else ("ok", a PDF link): ask again, keep the request.
+        if _is_waiting_for_photo(state) and intent.intent == "OTHER" and photo is None and intent.order_id is None:
+            finding = "I still need the photo to continue."
+            if "http" in text.lower():
+                finding = "That link is not a photo. Please send a jpg, png or webp image."
+            return {"status": "need_photo", "photo_finding": finding}
+
         # Guardrail: never trust the LLM's order id without checking it.
         new_order_id = intent.order_id
         bad_order_id = state.get("input_problem") == "bad_order_id"
@@ -95,7 +111,7 @@ def make_nodes(llm, check_date: date | None = None) -> dict:
         follow_up = request_is_open and has_new_info and is_short
         # Reuse the earlier order id ONLY while that request is still open (follow-up, or we asked
         # for its photo). A brand-new request without an id must ask for it, never guess.
-        continuing = follow_up or state.get("status") == "need_photo"
+        continuing = follow_up or _is_waiting_for_photo(state)
         order_id = new_order_id or (state.get("order_id") if continuing else None)
         same_order = order_id is not None and order_id == state.get("order_id")
         update = {
@@ -214,10 +230,12 @@ def make_nodes(llm, check_date: date | None = None) -> dict:
         if state.get("approved") is not True or action["tool"] not in NEEDS_APPROVAL:
             return {"action_result": {"error": "this action was not approved"}, "pending_action": None,
                     "approved": False, "status": "action_failed"}
-        result = RISKY_ACTIONS[action["tool"]](action["args"])
+        result = run_risky_tool(action["tool"], action["args"])
         if action["tool"] == "book_reverse_pickup" and result.get("booked"):
             tag = "Exchange-Initiated" if state.get("request_type") == "exchange" else "Return-Initiated"
-            apply_tag(state["order_id"], tag)
+            tag_result = apply_tag(state["order_id"], tag)
+            if not tag_result["updated"]:  # the pickup is booked, so only the team needs to know
+                result = {**result, "team_warning": tag_result["error"]}
         ok = result.get("booked") or result.get("updated") or result.get("status") == "sent"
         return {"action_result": result, "pending_action": None, "approved": False,
                 "status": "approved_done" if ok else "action_failed"}

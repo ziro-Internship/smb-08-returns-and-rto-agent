@@ -1,7 +1,7 @@
 """Connect the LLM to the prompts and tools (Day 8).
 
 Two jobs:
-1. build_agent_chain(): system prompt + chat history -> LLM that can call our 6 tools (.bind_tools).
+1. build_agent_chain(): system prompt + chat history -> LLM that can call our 7 tools (.bind_tools).
 2. classify_message(): one customer message -> IntentClassification (structured output).
 
 If no model is configured (tests, offline) or the model call fails, classify_message falls back
@@ -19,14 +19,6 @@ from app.prompts.schemas import IntentClassification
 from app.prompts.system import CLASSIFY_PROMPT, SYSTEM_PROMPT
 from app.tools import TOOLS
 
-# The six tools from Days 6-7 (Ziro's two example tools are left out on purpose).
-AGENT_TOOL_NAMES = [
-    "lookup_order", "check_return_eligibility", "analyze_return_photo",
-    "confirm_cod_order", "book_reverse_pickup", "update_order_status",
-    "search_return_policy",
-]
-AGENT_TOOLS = [t for t in TOOLS if t.name in AGENT_TOOL_NAMES]
-
 
 def build_agent_chain(llm=None):
     """Return prompt | model-with-tools. Invoke it with {"messages": [...chat history...]}."""
@@ -34,7 +26,7 @@ def build_agent_chain(llm=None):
         ("system", SYSTEM_PROMPT),
         ("placeholder", "{messages}"),  # the conversation so far goes here
     ])
-    model = (llm or get_llm()).bind_tools(AGENT_TOOLS)
+    model = (llm or get_llm()).bind_tools(TOOLS)
     return prompt | model
 
 

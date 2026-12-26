@@ -28,6 +28,7 @@ Status = Literal[
     "policy_not_found",    # the policy says nothing about this
     "invalid_message",     # empty or far too long
     "bad_order_id",        # the order number has the wrong format
+    "many_orders",         # two or more orders in one message
     "help",                # message we couldn't place
 ]
 
@@ -61,7 +62,7 @@ class AgentState(TypedDict, total=False):
     policy_text: str | None          # text found by the policy search (Day 10)
 
     # --- guardrails (Day 11) ---
-    input_problem: str | None        # what check_input found: invalid_message / bad_order_id / None
+    input_problem: str | None        # what check_input found: invalid_message / bad_order_id / many_orders / None
 
     # --- human approval (set only from the reviewer's answer to interrupt()) ---
     pending_action: dict[str, Any] | None   # {"tool": ..., "args": ..., "approver": ..., "summary": ...}

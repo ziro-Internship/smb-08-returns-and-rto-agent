@@ -1,7 +1,7 @@
 """Tool: confirm_cod_order (Day 7). RISKY: it contacts a customer, so it needs a human "yes".
 
 Mocks a WhatsApp-style template message with two buttons: Confirm Order / Cancel Order.
-On Day 12 the same tool will send through the Telegram bot instead.
+It is still a mock: the Telegram bot (Day 12) does not send these messages yet.
 """
 from __future__ import annotations
 
