@@ -43,7 +43,8 @@ uvicorn app.api:app --reload    # or run the API on http://localhost:8000
 ## Tests and evals
 ```bash
 pytest -q
-python evals/run_evals.py       # writes evals/report.md
+python evals/run_evals.py          # 42 conversations, offline
+python evals/run_evals.py --live   # the same with the real model
 ```
 
 ## Deploy
