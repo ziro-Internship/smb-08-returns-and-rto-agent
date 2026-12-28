@@ -78,6 +78,10 @@ TEMPLATES: dict[str, tuple[str, str]] = {
         "I can help with one order at a time. Please send one order number and what you need for it.",
         "Main ek baar mein ek order mein help kar sakta hoon. Ek order number aur uski problem bhej dijiye.",
     ),
+    "complaint": (
+        "I'm sorry for the trouble. I want to help you. Please send your order number and tell me what went wrong.",
+        "Pareshani ke liye sorry. Main help karna chahta hoon. Apna order number aur problem bhej dijiye.",
+    ),
     "help": (
         "I can help with returns, exchanges and Cash on Delivery orders. Please share your order number and what you need.",
         "Main return, exchange aur COD orders mein help kar sakta hoon. Order number aur apni problem bhej dijiye.",

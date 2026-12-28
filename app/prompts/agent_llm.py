@@ -20,6 +20,10 @@ from app.prompts.system import CLASSIFY_PROMPT, SYSTEM_PROMPT
 from app.tools import TOOLS
 
 
+# Why the model failed and how often, for example {"RateLimitError": 7}. The eval report shows this.
+model_failures: dict[str, int] = {}
+
+
 def build_agent_chain(llm=None):
     """Return prompt | model-with-tools. Invoke it with {"messages": [...chat history...]}."""
     prompt = ChatPromptTemplate.from_messages([
@@ -41,7 +45,9 @@ def classify_message(text: str, llm=None) -> IntentClassification:
         if isinstance(result, IntentClassification):
             return result
         return IntentClassification.model_validate(result)
-    except Exception:  # bad JSON, network error, rate limit...: fall back, don't crash the chat
+    except Exception as error:  # bad JSON, network error, rate limit...: fall back, don't crash the chat
+        name = type(error).__name__
+        model_failures[name] = model_failures.get(name, 0) + 1
         return classify_offline(text)
 
 
@@ -49,14 +55,17 @@ def classify_message(text: str, llm=None) -> IntentClassification:
 
 # (intent, words that signal it), checked top to bottom: first match wins.
 INTENT_KEYWORDS: list[tuple[str, list[str]]] = [
+    ("CONFIRM_COD", ["don't cancel", "dont cancel", "do not cancel", "cancel mat"]),  # must come before "cancel"
     ("REQUEST_EXCHANGE", ["exchange", "badal", "replace", "bigger size", "smaller size"]),
-    ("REQUEST_RETURN", ["return", "refund", "paisa wapas", "money back", "wapas"]),
+    ("REQUEST_RETURN", ["return", "refund", "paisa wapas", "money back", "wapas", "wapis", "vapas",
+                        "take it back", "send it back", "send back"]),
     ("CANCEL_COD", ["cancel", "nahi chahiye", "don't want", "mat bhejo", "by mistake"]),
     ("CONFIRM_COD", ["confirm", "haan", "yes", "bhej do", "please deliver"]),
     ("ORDER_STATUS", ["kab aayega", "where is", "status", "track", "kab tak"]),
+    ("COMPLAINT", ["angry", "worst", "terrible", "pathetic", "useless", "nobody is", "bakwas", "bekaar", "gussa"]),
 ]
 REASON_KEYWORDS: list[tuple[str, list[str]]] = [
-    ("damaged", ["damaged", "broken", "torn", "toota", "toot", "phata", "kharab", "faded", "stain"]),
+    ("damaged", ["damaged", "broken", "torn", "toota", "toot", "phata", "phati", "phate", "phat ga", "tooti", "kharab", "faded", "stain"]),
     ("wrong_item", ["wrong", "different product", "alag", "galat"]),
     ("size_issue", ["size", "chhota", "chhote", "bada", "bade", "tight", "loose", "fit"]),
     ("not_as_described", ["not as shown", "not what was shown", "cheap", "different from"]),

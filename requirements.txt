@@ -13,6 +13,9 @@ uvicorn[standard]>=0.30
 pydantic>=2.7
 python-dotenv>=1.0
 
+# Tracing (Day 15)
+langfuse>=5.3,<6
+
 # Data, evals, tests
 faker>=30.0
 pyyaml>=6.0

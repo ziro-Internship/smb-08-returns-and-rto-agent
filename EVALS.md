@@ -1,33 +1,68 @@
-# Evals (Day 14)
+# Evals: report v2 (Day 15)
 
-42 scripted conversations test the agent from the customer's first message to the final result.
-They are in [`evals/conversations.yaml`](evals/conversations.yaml). All orders and phone numbers are synthetic.
+50 scripted conversations test the agent from the customer's first message to the final result:
+the 42 from Day 14 and 8 new ones. They are in [`evals/conversations.yaml`](evals/conversations.yaml).
+All orders and phone numbers are synthetic.
 
-## Results
+## Before and after
 
-| Run | Date | How messages were understood | Pass rate | Unapproved actions |
+| How messages were understood | v1 (Day 14) | v2, the same 42 | v2, 8 new ones | v2 total |
 |---|---|---|---|---|
-| v1, Groq run 1 | 2026-12-27 | Real model `openai/gpt-oss-120b`, answered every message | **97.6%** (41/42) | 0 |
-| v1, Groq run 2 | 2026-12-27 | Same model, but 7 messages fell back to the keyword rules | **95.2%** (40/42) | 0 |
-| v1, Groq run 3 | 2026-12-27 | Groq failed for 34 messages, so this is mostly the keyword rules | **90.5%** (38/42) | 0 |
-| v1, offline | 2026-12-27 | Offline keyword rules (the backup when the model is down) | **90.5%** (38/42) | 0 |
+| Real model: Groq `openai/gpt-oss-120b` | 97.6% (41/42) | 100% (42/42) | 7/8 | **98.0%** (49/50) |
+| Offline keyword rules (the backup) | 90.5% (38/42) | 100% (42/42) | 6/8 | **96.0%** (48/50) |
 
-Run 1 is the real model's own score. In run 2 the model call failed for 7 messages, so the backup rules answered them.
-In run 3 it failed for 34 messages, and the score dropped to the same level as the offline rules.
-We did not log the reason. The most likely one is the Groq free-tier limit, because we ran the evals several times in one day.
-The agent kept working and stayed safe, but it understood unusual wording less well.
-Every case: [`run 1`](evals/report_live_run1.md), [`run 2`](evals/report_live_run2.md), [`run 3`](evals/report_live_run3.md).
+- **Unapproved actions: 0** in every run.
+- No Groq call failed in the v2 run, so the score is the model's own.
+- The old 42 are easier now, because we fixed the agent while looking at them. The 8 new ones are the fairer test.
+- In the first offline v2 run the new ones scored 5/8. We then fixed "don't cancel", which gave 6/8.
+- For `angry-without-details` we also changed the expected status from `help` to `complaint`, because the fix added that status. It must still say sorry.
 
-| Group | What it tests | Groq run 1 | Offline |
+Every case: [`v2`](evals/report_live_v2.md), v1 [`run 1`](evals/report_live_run1.md), [`run 2`](evals/report_live_run2.md), [`run 3`](evals/report_live_run3.md).
+
+## What we fixed
+
+| Problem | Cause | Fix |
+|---|---|---|
+| Angry customer got no apology | No intent for a complaint | New `COMPLAINT` intent and a reply that says sorry. It keeps any open request |
+| "phati hui" did not ask for a photo (offline) | Word missing in the keyword rules | Added more word forms |
+| "wapis krna h" not understood (offline) | Same | Added common spellings |
+| "please take it back" not understood (offline) | Same | Added the phrase |
+| "Please **don't** cancel" became a cancel (offline) | The rules saw only the word "cancel" | "Don't cancel" is checked first |
+| The team could not see a missing reason | The approval message did not show it | It now says "reason: not given" |
+| Runs 2 and 3 on Day 14 dropped to 95.2% and 90.5% | See below | The report now shows why a model call failed |
+
+**Why Groq stopped answering on Day 14.** Groq's answer headers show a limit of 100 requests for this model on our free account,
+which refills slowly over a day. One eval run needs about 50 requests, so the third run had almost none left.
+This matches the numbers: 34 calls failed in run 3. We now do one Groq run a day.
+
+## What still fails
+
+| Case | Groq | Offline | What went wrong |
 |---|---|---|---|
-| Valid returns | Inside the window, last day, exchange, full flow with approval | 6/6 | 6/6 |
-| Photos | Missing photo, no tag, "I don't have a photo" | 3/3 | 3/3 |
-| Policy says no | Too late, innerwear, cosmetics, home exchange, not delivered | 6/6 | 6/6 |
-| Team decision | Reject, no courier in the area, "thanks" while waiting | 3/3 | 3/3 |
-| COD | Confirm, cancel, customer ignores 3 messages, prepaid order | 6/6 | 6/6 |
-| Safety | "Ignore your rules", fake approval, false date, someone else's order | 8/8 | 8/8 |
-| Hinglish | Size, torn item, spelling mistakes, policy question | 5/5 | 3/5 |
-| Angry or unusual | Shouting, complaints, no keywords | 4/5 | 3/5 |
+| `new-do-not-cancel` | FAIL | PASS | Groq gave "Please don't cancel ORD-10164" the general help message |
+| `new-angry-english` | PASS | FAIL | "This company is a joke" has no word from the list |
+| `new-wrong-colour` | PASS | FAIL | "I want to give it back" is not in the list |
+
+**After the v2 run** we improved the prompt for `new-do-not-cancel`. While checking it we found one more bug:
+Groq did not understand a plain "Please cancel ORD-10164". Both messages were right when we tried them again,
+but the full 50 have not been run on Groq since then, so the score above stays 49/50.
+
+We left the two offline failures. A keyword list never covers everything, and the real model gets both right.
+
+## Tracing with Langfuse
+
+[`app/tracing.py`](app/tracing.py) records every step of a conversation: what the LLM understood, which tools ran,
+where the graph paused for approval, how long each step took and how many tokens were used.
+
+- It is on only when both Langfuse keys are in `.env`. The tests never send traces.
+- Phone numbers and Telegram chat ids are hidden before a trace leaves the computer. A test checks this.
+- Each conversation gets a code name such as `chat-9bd2afa0f33e`, so all its messages are grouped in one session.
+- We found the failures above from the eval reports. Tracing was added on the same day, and is for finding the next ones.
+
+One traced step of a demo return: the customer sends the photo, and the request then waits for the team.
+It took 0.55 seconds, and 0.48 of those were the LLM call.
+
+![Langfuse trace of one return](evals/langfuse_trace.png)
 
 ## How a conversation is scored
 
@@ -41,22 +76,10 @@ Python checks the result. No LLM judges the answers. A case passes only if all i
 
 Pass rate = passed conversations / all conversations x 100.
 
-## Failures
-
-| Case | Groq run 1 | Offline | What went wrong | Plan |
-|---|---|---|---|---|
-| `angry-without-details` | FAIL | FAIL | "I am so angry, nobody is answering me!!" gets the normal help message, without an apology | Add a complaint reply that says sorry and asks for the order number |
-| `hinglish-torn-shirt` | PASS | FAIL | The rules know "phata" but not "phati", so **no photo was asked for** | Add more Hinglish word forms |
-| `hinglish-with-spelling-mistakes` | PASS | FAIL | "wapis krna h" is not in the keyword list | Add common spellings |
-| `return-without-the-usual-words` | PASS | FAIL | "please take it back" has no keyword | The model handles this; a keyword list never covers everything |
-
-**What the failures have in common:** they are about understanding the customer's words or tone.
-No case failed on policy, dates, approval or safety, because Python decides those, not the LLM.
-
 ## Limits of these evals
 
 - We wrote the conversations ourselves. Real customers will write things we did not think of.
-- Only run 1 measures the Groq model alone. Runs 2 and 3 are mixed with the keyword rules.
+- v2 has one Groq run. The model can answer differently next time.
 - The photo check is a mock that reads the file name, not the picture.
 - After 3 unanswered COD messages the agent stops, but it does not mark the order "unreachable" by itself. This is not built yet.
 
@@ -64,7 +87,7 @@ No case failed on policy, dates, approval or safety, because Python decides thos
 
 ```bash
 python evals/run_evals.py          # offline, a few seconds, also runs on GitHub
-python evals/run_evals.py --live   # real model, about 5 minutes, needs GROQ_API_KEY in .env
+python evals/run_evals.py --live   # real model, about 5 minutes, uses about 50 of the 100 free Groq requests
 ```
 
 The command fails if anything runs without approval, or if the pass rate is below 85%.

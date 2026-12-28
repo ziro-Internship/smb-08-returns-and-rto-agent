@@ -29,6 +29,7 @@ Status = Literal[
     "invalid_message",     # empty or far too long
     "bad_order_id",        # the order number has the wrong format
     "many_orders",         # two or more orders in one message
+    "complaint",           # angry or unhappy, but no clear request
     "help",                # message we couldn't place
 ]
 

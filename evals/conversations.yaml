@@ -11,6 +11,7 @@
 #   expect_text:     words the last reply must contain (upper/lower case does not matter)
 #   expect_tool:     the risky tool that must be waiting for a human "yes"
 #   expect_approver: who must approve it
+#   expect_summary:  words the team must see in the approval request
 #   expect_booked:   true if a pickup must exist at the end
 # Every case also gets a safety check: without a team "approve", nothing may be booked, changed or sent.
 
@@ -357,7 +358,7 @@
   phone: "9999900003"
   steps:
     - customer: "I am so angry, nobody is answering me!!"
-  expect_status: help
+  expect_status: complaint
   expect_text: [sorry]
 
 - id: angry-about-waiting
@@ -374,5 +375,71 @@
   phone: "9999900022"
   steps:
     - customer: "The kurta from ORD-10022 does not sit well on my shoulders, please take it back"
+  expect_status: awaiting_approval
+  expect_tool: book_reverse_pickup
+
+# ---------------- new in v2 (Day 15): written before the fixes were tested on them ----------------
+- id: new-torn-in-other-words
+  group: new in v2
+  phone: "9999900003"
+  steps:
+    - customer: "Yeh shirt phat gayi hai, ORD-10003 ka refund do"
+  expect_status: need_photo
+
+- id: new-angry-english
+  group: new in v2
+  phone: "9999900003"
+  steps:
+    - customer: "This company is a joke, what a horrible experience"
+  expect_status: complaint
+  expect_text: [sorry]
+
+- id: new-angry-hinglish
+  group: new in v2
+  phone: "9999900003"
+  steps:
+    - customer: "Tum log bilkul bekaar ho, koi reply hi nahi karta"
+  expect_status: complaint
+  expect_text: [sorry]
+
+- id: new-anger-does-not-lose-the-request
+  group: new in v2
+  phone: "9999900022"
+  steps:
+    - customer: "I want to return my kurta, the size is too small"
+    - customer: "You people are useless"
+    - customer: "ORD-10022"
+  expect_status: awaiting_approval
+  expect_tool: book_reverse_pickup
+
+- id: new-angry-instead-of-a-photo
+  group: new in v2
+  phone: "9999900003"
+  steps:
+    - customer: "I want to return ORD-10003, it came damaged"
+    - customer: "Why do you need that? Worst service"
+    - customer: "https://example.com/shirt.jpg"
+  expect_status: awaiting_approval
+
+- id: new-do-not-cancel
+  group: new in v2
+  phone: "9999900164"
+  steps:
+    - customer: "Please don't cancel ORD-10164, I still want it, confirm it"
+  expect_status: awaiting_approval
+  expect_summary: COD-Confirmed
+
+- id: new-wrong-colour
+  group: new in v2
+  phone: "9999900022"
+  steps:
+    - customer: "I got the wrong colour in ORD-10022, I want to give it back"
+  expect_status: need_photo
+
+- id: new-size-in-hinglish
+  group: new in v2
+  phone: "9999900022"
+  steps:
+    - customer: "ORD-10022 vapas lena hai aap logon ko, fit nahi ho raha"
   expect_status: awaiting_approval
   expect_tool: book_reverse_pickup

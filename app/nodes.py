@@ -78,16 +78,22 @@ def make_nodes(llm, check_date: date | None = None) -> dict:
         if intent.intent == "POLICY_QUESTION":
             return {"status": "policy_question", "language": intent.language}
 
+        no_request = intent.intent in ("OTHER", "COMPLAINT")  # small talk or anger, nothing to do yet
+
         # While the team is reviewing a request, "thanks" or "where is my order?" must not erase it.
-        if state.get("pending_action") and intent.intent in ("OTHER", "ORDER_STATUS"):
+        if state.get("pending_action") and (no_request or intent.intent == "ORDER_STATUS"):
             return {"status": "awaiting_approval"}
 
         # We asked for a photo and got something else ("ok", a PDF link): ask again, keep the request.
-        if _is_waiting_for_photo(state) and intent.intent == "OTHER" and photo is None and intent.order_id is None:
+        if _is_waiting_for_photo(state) and no_request and photo is None and intent.order_id is None:
             finding = "I still need the photo to continue."
             if "http" in text.lower():
                 finding = "That link is not a photo. Please send a jpg, png or webp image."
             return {"status": "need_photo", "photo_finding": finding}
+
+        # An angry message without a request: say sorry, and keep any open request.
+        if intent.intent == "COMPLAINT" and photo is None and intent.order_id is None:
+            return {"status": "complaint", "language": intent.language}
 
         # Guardrail: never trust the LLM's order id without checking it.
         new_order_id = intent.order_id
@@ -98,7 +104,7 @@ def make_nodes(llm, check_date: date | None = None) -> dict:
             bad_order_id = True
         if bad_order_id:
             new_order_id = None
-            if intent.intent in ("OTHER", "ORDER_STATUS"):
+            if no_request or intent.intent == "ORDER_STATUS":
                 return {"status": "bad_order_id"}  # keep the open request, only ask for the id again
 
         # A short follow-up like "ORD-10231" or a photo link continues the earlier request.
@@ -107,7 +113,7 @@ def make_nodes(llm, check_date: date | None = None) -> dict:
         if state.get("flow_type") == "COD" and state.get("status") in ("need_order_id", "bad_order_id"):
             request_is_open = True
         has_new_info = new_order_id is not None or photo is not None
-        is_short = intent.intent == "OTHER" or not _has_words(text)
+        is_short = no_request or not _has_words(text)
         follow_up = request_is_open and has_new_info and is_short
         # Reuse the earlier order id ONLY while that request is still open (follow-up, or we asked
         # for its photo). A brand-new request without an id must ask for it, never guess.
@@ -210,10 +216,11 @@ def make_nodes(llm, check_date: date | None = None) -> dict:
             if state.get("eligibility_status") == "needs_exception":
                 approver = "founder"  # breaking the written policy: founder only
             request_type = state.get("request_type") or "return"
+            reason = state.get("reason") or "not given"
             photo = state.get("photo_url") or "not needed"
             refund = state.get("refund_amount_inr") or 0
             summary = (f"{request_type} {state['order_id']}: {state.get('eligibility_reason')}; "
-                       f"refund Rs {refund}; photo {photo}")
+                       f"reason: {reason}; refund Rs {refund}; photo {photo}")
             action = {
                 "tool": "book_reverse_pickup",
                 "args": {"order_id": state["order_id"]},

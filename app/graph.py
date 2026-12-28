@@ -25,6 +25,7 @@ from app.guardrails import find_input_problem, is_wrong_number
 from app.llm import get_llm
 from app.nodes import PER_REQUEST_FIELDS, make_nodes
 from app.state import AgentState
+from app.tracing import get_callbacks, session_name
 
 
 # ---------------- guardrail and human approval (Day 11) ----------------
@@ -80,7 +81,7 @@ def after_classify(state: AgentState) -> str:
     """No order id yet, or nothing we handle: answer straight away. Otherwise find the order."""
     if state.get("status") == "policy_question":
         return "search_policy"
-    if state.get("status") in ("need_order_id", "bad_order_id", "need_photo", "awaiting_approval", "help"):
+    if state.get("status") in ("need_order_id", "bad_order_id", "need_photo", "awaiting_approval", "complaint", "help"):
         return "reply"
     return "lookup"
 
@@ -160,7 +161,14 @@ def build_graph(llm=None, checkpointer=None, today: date | None = None):
 # ---------------- helpers used by the API, the CLI and the tests ----------------
 
 def _config(thread_id: str) -> dict:
-    return {"configurable": {"thread_id": thread_id}}
+    """The thread id for the memory, plus Langfuse tracing when it is switched on (Day 15)."""
+    code_name = session_name(thread_id)  # the real thread id contains a phone number, so traces never get it
+    return {
+        "configurable": {"thread_id": thread_id},
+        "callbacks": get_callbacks(),
+        "metadata": {"langfuse_session_id": code_name, "thread_id": code_name},
+        "run_name": "returns-agent",
+    }
 
 
 def chat(graph, thread_id: str, text: str, customer_phone: str | None = None) -> dict:
