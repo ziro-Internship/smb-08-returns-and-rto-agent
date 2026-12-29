@@ -102,7 +102,11 @@ def home():
     """A simple page for people who open the live link."""
     link = "The Telegram bot is not connected right now."
     if bot["username"]:
-        link = f'<a href="https://t.me/{bot["username"]}">Open the bot in Telegram: @{bot["username"]}</a>'
+        name = bot["username"]
+        # Some internet providers block t.me, so the first link opens the Telegram app directly.
+        link = (f'<a href="tg://resolve?domain={name}">Open the bot in the Telegram app</a><br>'
+                f'Nothing happens? Search <b>@{name}</b> in Telegram, '
+                f'or use the <a href="https://t.me/{name}">web link</a>.')
     return HOME_PAGE.replace("BOT_LINK", link)
 
 

@@ -66,6 +66,8 @@ def test_home_page_shows_the_bot(client):
     app.api.bot["username"] = "demo_bot"
     page = client.get("/")
     assert page.status_code == 200
+    assert "tg://resolve?domain=demo_bot" in page.text  # opens the app, works when t.me is blocked
+    assert "@demo_bot" in page.text
     assert "https://t.me/demo_bot" in page.text
 
 
