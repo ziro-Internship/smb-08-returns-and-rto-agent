@@ -16,6 +16,10 @@ python-dotenv>=1.0
 # Tracing (Day 15)
 langfuse>=5.3,<6
 
+# Database (Day 16)
+langgraph-checkpoint-postgres>=3.0,<4
+psycopg[binary,pool]>=3.2
+
 # Data, evals, tests
 faker>=30.0
 pyyaml>=6.0

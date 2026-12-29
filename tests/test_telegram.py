@@ -236,6 +236,47 @@ def test_webhook_is_closed_without_a_secret(client, sent, monkeypatch):
     assert client.post("/webhook", json=UPDATE).status_code == 403
 
 
-def test_approve_api_cannot_touch_telegram_chats(client):
+def test_approve_api_cannot_touch_telegram_chats(client, monkeypatch):
+    monkeypatch.setenv("API_KEY", "test-key")
     body = {"thread_id": THREAD, "approve": True}
-    assert client.post("/approve", json=body).status_code == 403
+    answer = client.post("/approve", json=body, headers={"X-API-Key": "test-key"})
+    assert answer.status_code == 403
+    assert answer.json()["detail"] == "Use Telegram for this conversation."
+
+
+# ---------------- Day 16 ----------------
+
+def test_reset_lets_the_demo_start_again(graph, sent):
+    ask_for_exchange(graph)
+    click(graph, "approve")
+    assert pickup_count() == 1
+    send(graph, text="/reset")
+    assert pickup_count() == 0
+    send(graph, text="I want to exchange ORD-10003, the size is too small")
+    assert "with our team for approval" in texts_to(sent, CUSTOMER)[-1]
+
+
+def test_old_button_is_dead_after_reset(graph, sent):
+    ask_for_exchange(graph)
+    old_message = bot.waiting_approvals[THREAD]["message_id"]
+    send(graph, text="/reset")
+    click(graph, "approve", message_id=old_message)
+    assert pickup_count() == 0
+
+
+def test_server_start_connects_the_webhook(sent, monkeypatch):
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "made-up")
+    monkeypatch.setenv("TELEGRAM_WEBHOOK_SECRET", "test-secret")
+    monkeypatch.setenv("PUBLIC_URL", "https://demo.example.com/")
+    bot.connect_webhook()
+    assert sent[0]["method"] == "setWebhook"
+    assert sent[0]["data"]["url"] == "https://demo.example.com/webhook"
+    assert sent[0]["data"]["secret_token"] == "test-secret"
+
+
+def test_no_webhook_without_a_secret(sent, monkeypatch):
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "made-up")
+    monkeypatch.setenv("TELEGRAM_WEBHOOK_SECRET", "")
+    monkeypatch.setenv("PUBLIC_URL", "https://demo.example.com")
+    assert bot.connect_webhook() == ""
+    assert sent == []

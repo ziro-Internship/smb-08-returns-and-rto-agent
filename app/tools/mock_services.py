@@ -2,16 +2,19 @@
 
 Nothing real is sent, booked or charged. Every action is just recorded in the dicts below,
 so we can see what the agent *would* have done. data/orders.csv is never changed.
-Restarting Python (or calling reset()) clears everything, which keeps tests independent.
+Bookings and order changes are saved in the database when there is one (app/storage.py, Day 16).
+Calling reset() clears everything, which keeps tests independent.
 """
 from __future__ import annotations
 
 import uuid
 
+from app.storage import SavedDict
+
 SENT_MESSAGES: list[dict] = []          # every message "sent" (messaging mock)
-PICKUPS: dict[str, dict] = {}           # order_id -> booked pickup (Shiprocket mock)
-STATUS_UPDATES: dict[str, str] = {}     # order_id -> new status (Shopify mock)
-ORDER_TAGS: dict[str, list[str]] = {}   # order_id -> tags like "COD-Confirmed" (Shopify mock)
+PICKUPS = SavedDict("pickups")                # order_id -> booked pickup (Shiprocket mock)
+STATUS_UPDATES = SavedDict("status_updates")  # order_id -> new status (Shopify mock)
+ORDER_TAGS = SavedDict("order_tags")          # order_id -> tags like "COD-Confirmed" (Shopify mock)
 
 # Pretend a service is down: {"courier": 2} makes the next 2 courier calls fail (used by the tests).
 FAILURES: dict[str, int] = {}
@@ -40,9 +43,10 @@ def save_status(order_id: str, new_status: str, tag: str) -> list[str]:
     """The Shopify call. Saves the new status and returns the order's tags."""
     fail_if_down("store")
     STATUS_UPDATES[order_id] = new_status
-    tags = ORDER_TAGS.setdefault(order_id, [])
+    tags = list(ORDER_TAGS.get(order_id, []))
     if tag not in tags:
         tags.append(tag)
+    ORDER_TAGS[order_id] = tags
     return tags
 
 
@@ -53,6 +57,13 @@ def reset() -> None:
     STATUS_UPDATES.clear()
     ORDER_TAGS.clear()
     FAILURES.clear()
+
+
+def forget_order(order_id: str) -> None:
+    """Undo the mock actions for one order, so the demo can be tried again."""
+    PICKUPS.pop(order_id)
+    STATUS_UPDATES.pop(order_id)
+    ORDER_TAGS.pop(order_id)
 
 
 def new_id(prefix: str, length: int = 8) -> str:

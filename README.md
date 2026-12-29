@@ -48,9 +48,19 @@ python evals/run_evals.py --live   # the same with the real model
 ```
 
 ## Deploy
+On one computer, with its own Postgres database (needs Docker):
 ```bash
 docker compose up --build
 ```
+On the internet: Render builds the `Dockerfile`, and Neon keeps the Postgres database.
+Set these in the host's dashboard, never in git: `LLM_MODEL`, `GROQ_API_KEY`, `DATABASE_URL`, `API_KEY`,
+`TELEGRAM_BOT_TOKEN`, `TELEGRAM_OPS_CHAT_ID`, `TELEGRAM_FOUNDER_CHAT_ID`, `TELEGRAM_WEBHOOK_SECRET`, `AGENT_TODAY`.
+When the server starts, it connects the Telegram webhook by itself.
+
+- Chats, logins, bookings and waiting approvals are saved in Postgres, so they survive a restart (`app/storage.py`).
+- `/chat` and `/approve` need the `X-API-Key` header. `/webhook` needs Telegram's secret header.
+- The free server sleeps when nobody uses it, so the first answer can take about a minute.
+
 Live demo: <link> · Demo video: <link>
 
 ## Repo map
@@ -65,7 +75,7 @@ Live demo: <link> · Demo video: <link>
 | `app/graph.py`, `app/state.py` | The agent graph | 9-11 |
 | `app/api.py`, `app/telegram_bot.py` | Channel / API | 12 |
 | `EVALS.md`, `evals/` | Test conversations and pass rate | 14-15 |
-| `Dockerfile`, `docker-compose.yml` | Deploy | 16 |
+| `Dockerfile`, `docker-compose.yml`, `app/storage.py` | Deploy and database | 16 |
 | `ADOPTION.md`, `config/client.yaml` | Adoption kit | 17 |
 
 ## Rules

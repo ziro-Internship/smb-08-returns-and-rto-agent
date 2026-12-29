@@ -15,16 +15,19 @@ import time
 import httpx
 
 from app.graph import approve, chat, reject
-from app.tools.data import normalize_phone
+from app.storage import SavedDict
+from app.tools import mock_services as mock
+from app.tools.data import load_orders, normalize_phone
 
 WELCOME = ("Hi! I am the Returns assistant. This is a demo with made-up orders.\n"
-           "First send /login and the phone number of the order, for example: /login 9999900003")
+           "First send /login and the phone number of the order, for example: /login 9999900003\n"
+           "To try the same order again later, send /reset")
 
-# Kept in RAM, like MemorySaver: everything here is lost when the program restarts.
-logged_in_phones = {}    # customer chat id -> phone number
-photo_files = {}         # our photo link -> Telegram's file id
-waiting_approvals = {}   # thread id -> the approval message we sent to the team
-seen_updates = set()     # update ids we already handled
+# Saved in the database when there is one, so they survive a restart (app/storage.py).
+logged_in_phones = SavedDict("logged_in_phones")    # customer chat id -> phone number
+photo_files = SavedDict("photo_files")              # our photo link -> Telegram's file id
+waiting_approvals = SavedDict("waiting_approvals")  # thread id -> the approval message we sent to the team
+seen_updates = SavedDict("seen_updates")            # update ids we already handled
 
 one_at_a_time = threading.Lock()  # two quick clicks must not run together
 
@@ -139,6 +142,22 @@ def login(chat_id: str, text: str) -> None:
     send_message(chat_id, "You are logged in. How can I help with your order?")
 
 
+def make_thread_id(chat_id: str) -> str:
+    """One memory per chat AND phone, so a new login never sees the old customer's request."""
+    return f"telegram-{chat_id}-{logged_in_phones[chat_id][-10:]}"
+
+
+def reset_demo(graph, chat_id: str) -> None:
+    """Forget this customer's chat and mock bookings, so the demo can start again."""
+    for order in load_orders():
+        if order["customer_phone"] == logged_in_phones[chat_id]:
+            mock.forget_order(order["order_id"])
+    thread_id = make_thread_id(chat_id)
+    waiting_approvals.pop(thread_id)  # an old Approve button must not work any more
+    graph.checkpointer.delete_thread(thread_id)
+    send_message(chat_id, "The demo is reset. How can I help with your order?")
+
+
 def read_message(message: dict) -> str:
     """Return the text of a message. A photo becomes its caption plus a link the agent understands."""
     if "photo" not in message:
@@ -168,14 +187,15 @@ def handle_message(graph, message: dict) -> None:
     if chat_id not in logged_in_phones:
         send_message(chat_id, WELCOME)
         return
+    if text.startswith("/reset"):
+        reset_demo(graph, chat_id)
+        return
     if not text:
         send_message(chat_id, "Please send a text message or a photo.")
         return
 
-    phone = logged_in_phones[chat_id]
-    # One memory per chat AND phone, so a new login never sees the old customer's request.
-    thread_id = f"telegram-{chat_id}-{phone[-10:]}"
-    state = chat(graph, thread_id, text, customer_phone=phone)
+    thread_id = make_thread_id(chat_id)
+    state = chat(graph, thread_id, text, customer_phone=logged_in_phones[chat_id])
     send_message(chat_id, state["messages"][-1].content)
     ask_team(thread_id, chat_id, state)
 
@@ -185,11 +205,11 @@ def handle_message(graph, message: dict) -> None:
 def handle_update(graph, update: dict) -> None:
     """Handle one Telegram update: a customer message or a button click."""
     with one_at_a_time:
-        update_id = update.get("update_id")
+        update_id = str(update.get("update_id"))
         if update_id in seen_updates:
             return  # Telegram sometimes sends the same update twice
-        seen_updates.add(update_id)
         try:
+            seen_updates[update_id] = True
             if "message" in update:
                 handle_message(graph, update["message"])
             elif "callback_query" in update:
@@ -198,6 +218,24 @@ def handle_update(graph, update: dict) -> None:
             print(f"Could not handle update {update_id}: {type(error).__name__}")
             if "message" in update:
                 send_message(str(update["message"]["chat"]["id"]), "Sorry, something went wrong. Please try again.")
+
+
+def connect_webhook() -> str:
+    """Tell Telegram our public address. Runs when the server starts. Returns the bot's name, or ""."""
+    public_url = os.getenv("PUBLIC_URL", "").strip() or os.getenv("RENDER_EXTERNAL_URL", "").strip()
+    secret = os.getenv("TELEGRAM_WEBHOOK_SECRET", "").strip()
+    if not public_url or not secret or not os.getenv("TELEGRAM_BOT_TOKEN"):
+        print("Telegram webhook is off: it needs a public address, a bot token and a webhook secret.")
+        return ""
+    answer = call_telegram("setWebhook", {
+        "url": public_url.rstrip("/") + "/webhook",
+        "secret_token": secret,
+        "allowed_updates": ["message", "callback_query"],
+    })
+    if not answer.get("ok"):
+        return ""
+    print("Telegram webhook is on.")
+    return call_telegram("getMe", {}).get("result", {}).get("username", "")
 
 
 def run_polling(graph) -> None:
@@ -218,12 +256,13 @@ if __name__ == "__main__":
     from dotenv import load_dotenv
 
     from app.graph import build_graph
+    from app.storage import open_checkpointer
 
     load_dotenv()
     if not os.getenv("TELEGRAM_BOT_TOKEN"):
         print("Please add TELEGRAM_BOT_TOKEN to .env first.")
     else:
         try:
-            run_polling(build_graph())
+            run_polling(build_graph(checkpointer=open_checkpointer()))
         except KeyboardInterrupt:
             print("Bot stopped.")

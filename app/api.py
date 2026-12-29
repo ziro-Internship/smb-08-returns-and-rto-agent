@@ -1,24 +1,68 @@
 """HTTP API for the agent. Run: uvicorn app.api:app --reload
 
 - POST /webhook: Telegram sends customer messages and the team's button clicks here (Day 12).
-- POST /chat and /approve: the same agent without Telegram, for local testing.
+- POST /chat and /approve: the same agent without Telegram. They need the X-API-Key header (Day 16).
+- GET /: a small page for visitors. GET /health: the host checks this to see if we are alive.
 """
 import hmac
 import os
+from contextlib import asynccontextmanager
 from typing import Literal
 
 from dotenv import load_dotenv
-from fastapi import BackgroundTasks, FastAPI, Header, HTTPException
+from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 load_dotenv()  # before building the graph, so LLM_MODEL and AGENT_TODAY are read
 
 from app.graph import approve as approve_action  # noqa: E402
 from app.graph import build_graph, chat as chat_turn, reject as reject_action  # noqa: E402
-from app.telegram_bot import handle_update  # noqa: E402
+from app.storage import close_storage, database_is_ok, open_checkpointer  # noqa: E402
+from app.telegram_bot import connect_webhook, handle_update  # noqa: E402
 
-app = FastAPI(title="Returns & RTO Agent API")
-graph = build_graph()
+graph = build_graph(checkpointer=open_checkpointer())
+bot = {"username": ""}  # filled when the server starts
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Before yield: runs once when the server starts. After yield: runs when it stops."""
+    bot["username"] = connect_webhook()
+    yield
+    close_storage()
+
+
+app = FastAPI(title="Returns & RTO Agent API", lifespan=lifespan)
+
+HOME_PAGE = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Returns & RTO Agent</title>
+<style>
+body { font-family: system-ui, sans-serif; max-width: 640px; margin: 48px auto; padding: 0 20px;
+       line-height: 1.6; color: #16262b; background: #f6f8f8; }
+code { background: #dfe8ea; padding: 2px 6px; border-radius: 4px; overflow-wrap: anywhere; }
+a { color: #0d6b48; }
+li { margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<h1>Returns & RTO Agent</h1>
+<p>It checks return requests for small online brands. A human approves every pickup before it is booked.</p>
+<p>BOT_LINK</p>
+<h2>Try it</h2>
+<ol>
+<li>Send <code>/login 9999900003</code></li>
+<li>Send <code>I want to return ORD-10003, it came damaged</code></li>
+<li>Send any photo that has no private details. Our team sees it and answers when somebody is online.</li>
+<li>To start again, send <code>/reset</code></li>
+</ol>
+<p>This is a demo. The orders are made up and the pickups are simulated. Please don't send real personal details.</p>
+</body>
+</html>"""
 
 
 class ChatIn(BaseModel):
@@ -34,6 +78,13 @@ class ApproveIn(BaseModel):
     note: str | None = Field(default=None, max_length=300)  # reason for a "no"
 
 
+def check_api_key(x_api_key: str = Header(default="")) -> None:
+    """Only people who know API_KEY may use /chat and /approve. Without API_KEY in .env both stay closed."""
+    expected = os.getenv("API_KEY", "").strip()
+    if not expected or not hmac.compare_digest(x_api_key.encode(), expected.encode()):
+        raise HTTPException(status_code=403, detail="Wrong or missing X-API-Key.")
+
+
 def _out(state: dict) -> dict:
     """What the API returns: the reply, plus any action waiting for a human."""
     return {"reply": state["messages"][-1].content, "status": state.get("status"),
@@ -46,18 +97,29 @@ def _block_telegram_thread(thread_id: str) -> None:
         raise HTTPException(status_code=403, detail="Use Telegram for this conversation.")
 
 
+@app.get("/", response_class=HTMLResponse)
+def home():
+    """A simple page for people who open the live link."""
+    link = "The Telegram bot is not connected right now."
+    if bot["username"]:
+        link = f'<a href="https://t.me/{bot["username"]}">Open the bot in Telegram: @{bot["username"]}</a>'
+    return HOME_PAGE.replace("BOT_LINK", link)
+
+
 @app.get("/health")
 def health():
+    if not database_is_ok():
+        raise HTTPException(status_code=503, detail="The database does not answer.")
     return {"ok": True}
 
 
-@app.post("/chat")
+@app.post("/chat", dependencies=[Depends(check_api_key)])
 def chat(body: ChatIn):
     _block_telegram_thread(body.thread_id)
     return _out(chat_turn(graph, body.thread_id, body.message, body.customer_phone))
 
 
-@app.post("/approve")
+@app.post("/approve", dependencies=[Depends(check_api_key)])
 def approve(body: ApproveIn):
     _block_telegram_thread(body.thread_id)
     state = graph.get_state({"configurable": {"thread_id": body.thread_id}}).values

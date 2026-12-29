@@ -14,8 +14,9 @@ def client(monkeypatch):
     monkeypatch.setenv("AGENT_TODAY", "2026-12-17")  # match the synthetic data's date
     import app.api
     importlib.reload(app.api)  # rebuild the graph with that date
+    monkeypatch.setenv("API_KEY", "test-key")
     mock.reset()
-    yield TestClient(app.api.app)
+    yield TestClient(app.api.app, headers={"X-API-Key": "test-key"})
     mock.reset()
 
 
@@ -45,3 +46,30 @@ def test_chat_then_approve(client):
 def test_approve_with_nothing_pending(client):
     r = client.post("/approve", json={"thread_id": "empty", "approve": True}).json()
     assert r["reply"] == "Nothing is waiting for approval."
+
+
+# ---------------- Day 16: the open internet ----------------
+
+@pytest.mark.parametrize("path, body", [
+    ("/chat", {"thread_id": "t", "message": "hello"}),
+    ("/approve", {"thread_id": "t", "approve": True}),
+])
+def test_chat_and_approve_are_locked(client, monkeypatch, path, body):
+    assert client.post(path, json=body, headers={"X-API-Key": "wrong"}).status_code == 403
+    assert client.post(path, json=body, headers={"X-API-Key": ""}).status_code == 403
+    monkeypatch.setenv("API_KEY", "")  # no key on the server: closed, not open
+    assert client.post(path, json=body, headers={"X-API-Key": ""}).status_code == 403
+
+
+def test_home_page_shows_the_bot(client):
+    import app.api
+    app.api.bot["username"] = "demo_bot"
+    page = client.get("/")
+    assert page.status_code == 200
+    assert "https://t.me/demo_bot" in page.text
+
+
+def test_health_fails_when_the_database_is_down(client, monkeypatch):
+    import app.api
+    monkeypatch.setattr(app.api, "database_is_ok", lambda: False)
+    assert client.get("/health").status_code == 503

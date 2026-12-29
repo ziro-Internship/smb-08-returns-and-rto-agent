@@ -10,6 +10,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 # Result: tests are fast, free, and give the same answer every run.
 os.environ["LLM_MODEL"] = ""
 
+# Tests keep everything in RAM and never touch the real database.
+os.environ["DATABASE_URL"] = ""
+
 # Tests never send traces to Langfuse.
 os.environ["LANGFUSE_PUBLIC_KEY"] = ""
 os.environ["LANGFUSE_SECRET_KEY"] = ""
