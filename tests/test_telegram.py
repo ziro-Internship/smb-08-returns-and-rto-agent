@@ -280,3 +280,22 @@ def test_no_webhook_without_a_secret(sent, monkeypatch):
     monkeypatch.setenv("PUBLIC_URL", "https://demo.example.com")
     assert bot.connect_webhook() == ""
     assert sent == []
+
+
+@pytest.mark.parametrize("failures, expected_name, expected_calls", [(2, "demo_bot", 4), (99, "", 3)])
+def test_webhook_is_tried_three_times(monkeypatch, failures, expected_name, expected_calls):
+    calls = []
+
+    def unstable_call(method, data):
+        calls.append(method)
+        if len(calls) <= failures:
+            return {"ok": False}
+        return {"ok": True, "result": {"username": "demo_bot"}}
+
+    monkeypatch.setattr(bot, "call_telegram", unstable_call)
+    monkeypatch.setattr(bot, "RETRY_WAIT_SECONDS", 0)
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "made-up")
+    monkeypatch.setenv("TELEGRAM_WEBHOOK_SECRET", "test-secret")
+    monkeypatch.setenv("PUBLIC_URL", "https://demo.example.com")
+    assert bot.connect_webhook() == expected_name
+    assert len(calls) == expected_calls

@@ -23,6 +23,8 @@ WELCOME = ("Hi! I am the Returns assistant. This is a demo with made-up orders.\
            "First send /login and the phone number of the order, for example: /login 9999900003\n"
            "To try the same order again later, send /reset")
 
+RETRY_WAIT_SECONDS = 2  # wait between two tries when the server starts
+
 # Saved in the database when there is one, so they survive a restart (app/storage.py).
 logged_in_phones = SavedDict("logged_in_phones")    # customer chat id -> phone number
 photo_files = SavedDict("photo_files")              # our photo link -> Telegram's file id
@@ -220,6 +222,17 @@ def handle_update(graph, update: dict) -> None:
                 send_message(str(update["message"]["chat"]["id"]), "Sorry, something went wrong. Please try again.")
 
 
+def call_telegram_with_retry(method: str, data: dict) -> dict:
+    """Try up to 3 times, because one network problem at the start would leave the bot disconnected."""
+    answer = call_telegram(method, data)
+    tries = 1
+    while not answer.get("ok") and tries < 3:
+        time.sleep(RETRY_WAIT_SECONDS)
+        answer = call_telegram(method, data)
+        tries = tries + 1
+    return answer
+
+
 def connect_webhook() -> str:
     """Tell Telegram our public address. Runs when the server starts. Returns the bot's name, or ""."""
     public_url = os.getenv("PUBLIC_URL", "").strip() or os.getenv("RENDER_EXTERNAL_URL", "").strip()
@@ -227,7 +240,7 @@ def connect_webhook() -> str:
     if not public_url or not secret or not os.getenv("TELEGRAM_BOT_TOKEN"):
         print("Telegram webhook is off: it needs a public address, a bot token and a webhook secret.")
         return ""
-    answer = call_telegram("setWebhook", {
+    answer = call_telegram_with_retry("setWebhook", {
         "url": public_url.rstrip("/") + "/webhook",
         "secret_token": secret,
         "allowed_updates": ["message", "callback_query"],
@@ -235,7 +248,7 @@ def connect_webhook() -> str:
     if not answer.get("ok"):
         return ""
     print("Telegram webhook is on.")
-    return call_telegram("getMe", {}).get("result", {}).get("username", "")
+    return call_telegram_with_retry("getMe", {}).get("result", {}).get("username", "")
 
 
 def run_polling(graph) -> None:
