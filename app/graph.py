@@ -21,6 +21,7 @@ from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 
+from app.config import load_config
 from app.guardrails import find_input_problem, is_wrong_number
 from app.llm import get_llm
 from app.nodes import PER_REQUEST_FIELDS, make_nodes
@@ -129,6 +130,7 @@ def after_reply(state: AgentState) -> str:
 
 def build_graph(llm=None, checkpointer=None, today: date | None = None):
     """Build and compile the graph. `today` (or AGENT_TODAY in .env) fixes the date for eligibility."""
+    load_config()  # a mistake in the shop's settings stops the program here, not during a chat
     env_today = os.getenv("AGENT_TODAY", "").strip()
     check_date = today or (date.fromisoformat(env_today) if env_today else None)
     nodes = make_nodes(llm or get_llm(), check_date)

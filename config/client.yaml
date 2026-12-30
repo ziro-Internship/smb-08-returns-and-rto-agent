@@ -1,11 +1,39 @@
-# Day 17: everything that changes from one business to the next lives here, not in code.
-client_name: Demo Client
-business_type: <e.g. college, restaurant, hostel, clinic>
-city: Hyderabad
-language: en
-timezone: Asia/Kolkata
-contact_hours: "09:00-21:00"
-currency: INR
-# Actions that always need a human "yes" first
-needs_approval:
-  - send_message
+# Everything that changes from one shop to the next lives here, not in the code (Day 17).
+# Every line below is really used by the agent. After a change, restart the agent.
+# Passwords, tokens and API keys never go here. They go in .env.
+
+client_name: Demo Fashion Store
+support_contact: support@demo-fashion.example
+
+# ---- Return rules. Python checks them with the delivery date. The AI model never does. ----
+return_window_days: 7                      # days after delivery
+non_returnable: [innerwear, cosmetics]     # no returns or exchanges. If damaged or wrong, the founder decides.
+photo_required: true                       # ask for a photo when the item is damaged, wrong or not as described
+
+# Every product category in your orders must be listed here.
+#   exchangeable:        can the customer swap it for another size or item?
+#   return_window_days:  optional, only if it is different from the number above
+#   keywords:            words customers use for it (small letters, one word each)
+categories:
+  apparel:
+    exchangeable: true
+    keywords: [apparel, clothes, clothing, kapde, kurta, kurti, saree, shirt, tshirt, jeans, dress, jacket, top, hoodie]
+  footwear:
+    exchangeable: true
+    keywords: [footwear, shoe, sneaker, sandal, slipper, heel, joote, chappal]
+  home:
+    exchangeable: false
+    return_window_days: 10
+    keywords: [home, bedsheet, curtain, cushion, pillow, towel, lamp, dinner]
+  innerwear:
+    exchangeable: false
+    keywords: [innerwear, underwear, bra, brief, boxer, vest, sock, lingerie]
+  cosmetics:
+    exchangeable: false
+    keywords: [cosmetic, makeup, perfume, lipstick, cream, serum, kajal, facewash, sunscreen]
+
+# ---- Cash on Delivery ----
+cod_confirm_within_hours: 24               # the time we give the customer in the message
+cod_max_attempts: 3                        # never send more messages than this for one order
+
+# Human approval is not a setting on purpose: no shop can switch it off here.

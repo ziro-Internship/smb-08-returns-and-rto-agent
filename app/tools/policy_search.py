@@ -1,11 +1,11 @@
 """Tool: search_return_policy (Day 10). Read-only, so it never needs approval.
 
 This is the "R" (retrieval) in RAG:
-1. Turn data/return_policy.json into short text pieces ("chunks"), each with search keywords.
+1. Turn the return rules in config/client.yaml into short text pieces ("chunks"), each with search keywords.
 2. Compare the customer's words with each chunk's keywords.
 3. Return the text of the best matching chunks.
 
-The policy text is built from the same JSON file that check_return_eligibility uses,
+The policy text is built from the same rules that check_return_eligibility uses,
 so the answer a customer reads can never disagree with the rule we apply.
 """
 from __future__ import annotations
@@ -15,24 +15,13 @@ import re
 
 from langchain_core.tools import tool
 
-from app.tools.data import load_policy
+from app.config import load_policy
 
 MAX_RESULTS = 2
 
-# Words a customer may use for each product category (English and Hinglish).
-CATEGORY_KEYWORDS = {
-    "apparel": ["apparel", "clothes", "clothing", "kapde", "kurta", "kurti", "saree", "shirt",
-                "tshirt", "jeans", "dress", "jacket", "top", "hoodie"],
-    "footwear": ["footwear", "shoe", "sneaker", "sandal", "slipper", "heel", "joote", "chappal"],
-    "home": ["home", "bedsheet", "curtain", "cushion", "pillow", "towel", "lamp", "dinner"],
-    "innerwear": ["innerwear", "underwear", "bra", "brief", "boxer", "vest", "sock", "lingerie"],
-    "cosmetics": ["cosmetic", "makeup", "perfume", "lipstick", "cream", "serum", "kajal",
-                  "facewash", "sunscreen"],
-}
-
 
 def category_text(rule: dict) -> str:
-    """Write one category's rule from the JSON as a plain English sentence."""
+    """Write one category's rule as a plain English sentence."""
     name = rule["category"].capitalize()
     days = rule["return_window_days"]
 
@@ -56,8 +45,7 @@ def build_chunks() -> list[dict]:
     for category in policy:
         text = category_text(policy[category])
         all_rules.append(text)
-        keywords = CATEGORY_KEYWORDS.get(category, [category])
-        chunks.append({"title": category, "keywords": keywords, "text": text})
+        chunks.append({"title": category, "keywords": policy[category]["keywords"], "text": text})
 
     chunks.append({
         "title": "damaged or wrong item",

@@ -6,7 +6,6 @@ real database later, only this file changes.
 from __future__ import annotations
 
 import csv
-import json
 import re
 from pathlib import Path
 
@@ -20,15 +19,6 @@ def load_orders() -> list[dict]:
         return []
     with path.open(encoding="utf-8", newline="") as f:
         return list(csv.DictReader(f))
-
-
-def load_policy() -> dict[str, dict]:
-    """Return the return policy keyed by category, e.g. policy["apparel"]["return_window_days"]."""
-    path = DATA_DIR / "return_policy.json"
-    if not path.exists():
-        return {}
-    rules = json.loads(path.read_text(encoding="utf-8"))
-    return {rule["category"]: rule for rule in rules}
 
 
 def load_pincodes() -> dict[str, dict]:

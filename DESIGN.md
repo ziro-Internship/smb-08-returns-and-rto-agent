@@ -60,7 +60,7 @@ graph TD
 |---|---|---|
 | `classify_intent` | LLM | reads the message and returns `{intent, order_id, reason, request_type}` as structured output. It never decides eligibility |
 | `lookup_order` | Python | finds the order in `data/orders.csv` by order id. If the id is missing, it can find the order by the chat's phone number |
-| `check_eligibility` | Python tool | applies `return_policy.json`: window, non-returnable categories, exchange rules |
+| `check_eligibility` | Python tool | applies the rules in `config/client.yaml`: window, non-returnable categories, exchange rules |
 | `analyze_photo` | tool | checks that a photo exists and shows the problem (see Tools) |
 | `wait_for_ops_approval` | **interrupt** | shows the ops/founder a summary and waits for Approved / Rejected |
 | `book_reverse_pickup` | tool (risky) | books the pickup with the courier mock |

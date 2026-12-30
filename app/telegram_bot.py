@@ -14,12 +14,13 @@ import time
 
 import httpx
 
+from app.config import load_config
 from app.graph import approve, chat, reject
 from app.storage import SavedDict
 from app.tools import mock_services as mock
 from app.tools.data import load_orders, normalize_phone
 
-WELCOME = ("Hi! I am the Returns assistant. This is a demo with made-up orders.\n"
+WELCOME = ("Hi! I am the returns assistant of {shop}. This is a demo with made-up orders.\n"
            "First send /login and the phone number of the order, for example: /login 9999900003\n"
            "To try the same order again later, send /reset")
 
@@ -134,6 +135,11 @@ def handle_button(graph, button: dict) -> None:
 
 # ---------------- the customer's messages ----------------
 
+def send_welcome(chat_id: str) -> None:
+    """Say hello with the shop's name."""
+    send_message(chat_id, WELCOME.format(shop=load_config()["client_name"]))
+
+
 def login(chat_id: str, text: str) -> None:
     """Demo login: link this chat to a mock phone number. A real shop must verify the number."""
     phone = normalize_phone(text.replace("/login", ""))
@@ -178,7 +184,7 @@ def handle_message(graph, message: dict) -> None:
     text = read_message(message)
 
     if text.startswith("/start"):
-        send_message(chat_id, WELCOME)
+        send_welcome(chat_id)
         return
     if text.startswith("/id"):
         send_message(chat_id, f"Your chat id is {chat_id}")
@@ -187,7 +193,7 @@ def handle_message(graph, message: dict) -> None:
         login(chat_id, text)
         return
     if chat_id not in logged_in_phones:
-        send_message(chat_id, WELCOME)
+        send_welcome(chat_id)
         return
     if text.startswith("/reset"):
         reset_demo(graph, chat_id)

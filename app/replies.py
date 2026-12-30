@@ -6,6 +6,7 @@ Each status has an English and a simple Hinglish version.
 """
 from __future__ import annotations
 
+from app.config import load_config
 from app.state import AgentState
 
 TEMPLATES: dict[str, tuple[str, str]] = {
@@ -45,8 +46,8 @@ TEMPLATES: dict[str, tuple[str, str]] = {
         "Team ne {order_id} approve kar diya, lekin: {error}",
     ),
     "rejected_by_team": (
-        "Sorry, our team couldn't approve the request for {order_id}. {rejection_note}Reply here if you have any questions.",
-        "Sorry, team {order_id} ki request approve nahi kar payi. {rejection_note}Koi sawaal ho toh yahan reply kijiye.",
+        "Sorry, our team couldn't approve the request for {order_id}. {rejection_note}For questions, write to {support_contact}.",
+        "Sorry, team {order_id} ki request approve nahi kar payi. {rejection_note}Koi sawaal ho toh {support_contact} par likhiye.",
     ),
     "order_status": (
         "Order {order_id} ({product}) is currently: {order_status}.",
@@ -62,9 +63,9 @@ TEMPLATES: dict[str, tuple[str, str]] = {
     ),
     "policy_not_found": (
         "I couldn't find that in our return policy, so I don't want to guess. "
-        "Our policy covers apparel, footwear, home, innerwear and cosmetics.",
+        "Our policy covers: {categories}. For anything else, write to {support_contact}.",
         "Yeh hamari return policy mein nahi mila, isliye main guess nahi karunga. "
-        "Policy mein apparel, footwear, home, innerwear aur cosmetics hain.",
+        "Policy mein yeh hain: {categories}. Baaki sawaal ke liye {support_contact} par likhiye.",
     ),
     "invalid_message": (
         "Sorry, I couldn't read that message. Please send a short text about your order.",
@@ -122,7 +123,10 @@ def render_reply(state: AgentState) -> str:
     rejection_note = ""
     if state.get("rejection_note"):
         rejection_note = f"Reason: {state['rejection_note']}. "
+    config = load_config()
     facts = {
+        "support_contact": config["support_contact"],
+        "categories": ", ".join(config["categories"]),
         "rejection_note": rejection_note,
         "order_id": state.get("order_id") or "",
         "eligibility_reason": state.get("eligibility_reason") or "",

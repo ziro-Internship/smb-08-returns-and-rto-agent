@@ -2,7 +2,8 @@
 import json
 from datetime import date, timedelta
 
-from app.tools.data import load_orders, load_policy, normalize_order_id, normalize_phone
+from app.config import load_policy
+from app.tools.data import load_orders, normalize_order_id, normalize_phone
 from app.tools.eligibility import check_return_eligibility, evaluate_eligibility
 from app.tools.orders import lookup_order
 

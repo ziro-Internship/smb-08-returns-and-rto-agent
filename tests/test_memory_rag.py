@@ -7,7 +7,7 @@ from app.graph import approve, build_graph, chat
 from app.llm import OfflineLLM
 from app.prompts.schemas import IntentClassification
 from app.tools import mock_services as mock
-from app.tools.data import load_policy
+from app.config import load_policy
 from app.tools.policy_search import search_policy, search_return_policy
 
 ORDER = "ORD-10003"  # apparel, delivered a few days before 2026-12-17

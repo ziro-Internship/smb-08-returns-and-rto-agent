@@ -12,7 +12,7 @@
 |---|---|---|
 | `data/orders.csv` | 200 | one customer order (COD or prepaid) |
 | `data/return_requests.csv` | 28 | one return or exchange request on a delivered order |
-| `data/return_policy.json` | 5 | the return rules for one product category |
+| `data/return_policy.json` | 5 | the return rules used to make this data. The agent reads its rules from `config/client.yaml` (Day 17) |
 | `data/cod_confirmations.csv` | 127 | one confirmation record per COD order |
 | `data/pincodes.csv` | 24 | one delivery pincode with city tier and pickup availability |
 | `data/customer_messages.csv` | 13 | one sample customer message (English or Hinglish) for testing |

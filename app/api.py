@@ -5,6 +5,7 @@
 - GET /: a small page for visitors. GET /health: the host checks this to see if we are alive.
 """
 import hmac
+import html
 import os
 from contextlib import asynccontextmanager
 from typing import Literal
@@ -18,6 +19,7 @@ load_dotenv()  # before building the graph, so LLM_MODEL and AGENT_TODAY are rea
 
 from app.graph import approve as approve_action  # noqa: E402
 from app.graph import build_graph, chat as chat_turn, reject as reject_action  # noqa: E402
+from app.config import load_config  # noqa: E402
 from app.storage import close_storage, database_is_ok, open_checkpointer  # noqa: E402
 from app.telegram_bot import connect_webhook, handle_update  # noqa: E402
 
@@ -52,6 +54,7 @@ li { margin-bottom: 10px; }
 <body>
 <h1>Returns & RTO Agent</h1>
 <p>It checks return requests for small online brands. A human approves every pickup before it is booked.</p>
+<p>Demo shop: SHOP_NAME</p>
 <p>BOT_LINK</p>
 <h2>Try it</h2>
 <ol>
@@ -107,7 +110,8 @@ def home():
         link = (f'<a href="tg://resolve?domain={name}">Open the bot in the Telegram app</a><br>'
                 f'Nothing happens? Search <b>@{name}</b> in Telegram, '
                 f'or use the <a href="https://t.me/{name}">web link</a>.')
-    return HOME_PAGE.replace("BOT_LINK", link)
+    shop = html.escape(load_config()["client_name"])
+    return HOME_PAGE.replace("BOT_LINK", link).replace("SHOP_NAME", shop)
 
 
 @app.get("/health")

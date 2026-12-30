@@ -1,0 +1,30 @@
+# A second, different shop for the swap test (Day 17). Same code, only this file is different.
+# Try it: set CLIENT_CONFIG=config/client_b.yaml in .env and restart the agent.
+
+client_name: Demo Home Living
+support_contact: help@demo-home.example
+
+return_window_days: 14                     # shop A: 7
+non_returnable: [innerwear]                # shop A: innerwear and cosmetics
+photo_required: true
+
+categories:
+  apparel:
+    exchangeable: true
+    keywords: [apparel, clothes, clothing, kapde, kurta, kurti, saree, shirt, tshirt, jeans, dress, jacket, top, hoodie]
+  footwear:
+    exchangeable: false                    # shop A: true
+    keywords: [footwear, shoe, sneaker, sandal, slipper, heel, joote, chappal]
+  home:
+    exchangeable: true                     # shop A: false
+    return_window_days: 30                 # shop A: 10
+    keywords: [home, bedsheet, curtain, cushion, pillow, towel, lamp, dinner]
+  innerwear:
+    exchangeable: false
+    keywords: [innerwear, underwear, bra, brief, boxer, vest, sock, lingerie]
+  cosmetics:
+    exchangeable: false
+    keywords: [cosmetic, makeup, perfume, lipstick, cream, serum, kajal, facewash, sunscreen]
+
+cod_confirm_within_hours: 48               # shop A: 24
+cod_max_attempts: 2                        # shop A: 3

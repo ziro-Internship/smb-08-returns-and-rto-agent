@@ -1,7 +1,7 @@
 """Tool: check_return_eligibility (Day 6). Read-only, so it never needs approval.
 
 House rule: the LLM never does date maths or policy decisions. All of it happens here,
-in plain Python, using the order's delivery_date and data/return_policy.json.
+in plain Python, using the order's delivery_date and the rules in config/client.yaml.
 """
 from __future__ import annotations
 
@@ -10,8 +10,9 @@ from datetime import date
 
 from langchain_core.tools import tool
 
+from app.config import load_policy
 from app.tools import mock_services as mock
-from app.tools.data import find_order, load_policy
+from app.tools.data import find_order
 
 # Reasons where we need a photo as proof before anything goes ahead.
 PHOTO_REASONS = {"damaged", "wrong_item", "not_as_described"}

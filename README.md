@@ -76,7 +76,7 @@ Live demo: https://returns-rto-agent.onrender.com (Telegram bot: https://t.me/rt
 | `app/api.py`, `app/telegram_bot.py` | Channel / API | 12 |
 | `EVALS.md`, `evals/` | Test conversations and pass rate | 14-15 |
 | `Dockerfile`, `docker-compose.yml`, `app/storage.py` | Deploy and database | 16 |
-| `ADOPTION.md`, `config/client.yaml` | Adoption kit | 17 |
+| `ADOPTION.md`, `config/client.yaml`, `config/client_b.yaml`, `app/config.py` | Adoption kit: a new shop changes settings, not code | 17 |
 
 ## Rules
 - Never commit `.env`, API keys or real people's data.

@@ -10,15 +10,15 @@ from datetime import datetime
 
 from langchain_core.tools import tool
 
+from app.config import load_config
 from app.tools import mock_services as mock
 from app.tools.data import find_order
 
-MAX_ATTEMPTS = 3                     # after 3 tries with no reply the order is marked unreachable
 MOCK_PHONE_PREFIX = "+91-99999"      # house rule: only ever message synthetic numbers
 BUTTONS = ["Confirm Order", "Cancel Order"]
 TEMPLATE = (
-    "Hi {name}! You ordered {product} (Rs {price}) on Cash on Delivery, order {order_id}. "
-    "Please confirm so we can ship it."
+    "Hi {name}! This is {shop}. You ordered {product} (Rs {price}) on Cash on Delivery, order {order_id}. "
+    "Please confirm within {hours} hours so we can ship it."
 )
 
 
@@ -34,10 +34,12 @@ def send_cod_confirmation(order_id: str) -> dict:
                 "error": f"Order is already {mock.current_status(order)}, nothing to confirm."}
     if not order["customer_phone"].startswith(MOCK_PHONE_PREFIX):
         return {"status": "blocked", "order_id": order["order_id"], "error": "Not a synthetic test number."}
+    config = load_config()
+    max_attempts = config["cod_max_attempts"]
     attempt = mock.messages_sent_for(order["order_id"]) + 1
-    if attempt > MAX_ATTEMPTS:
+    if attempt > max_attempts:
         return {"status": "blocked", "order_id": order["order_id"],
-                "error": f"Already tried {MAX_ATTEMPTS} times; mark the order unreachable."}
+                "error": f"Already tried {max_attempts} times; mark the order unreachable."}
 
     message = {
         "message_id": mock.new_id("wamid.MOCK-", 12),
@@ -46,7 +48,8 @@ def send_cod_confirmation(order_id: str) -> dict:
         "to": order["customer_phone"],
         "template": "cod_confirmation",
         "text": TEMPLATE.format(name=order["customer_name"].split()[0], product=order["product_name"],
-                                price=order["price_inr"], order_id=order["order_id"]),
+                                price=order["price_inr"], order_id=order["order_id"],
+                                shop=config["client_name"], hours=config["cod_confirm_within_hours"]),
         "buttons": BUTTONS,
         "attempt": attempt,
         "sent_at": datetime.now().isoformat(timespec="seconds"),

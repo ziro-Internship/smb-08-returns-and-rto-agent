@@ -9,12 +9,13 @@ from datetime import date
 
 import pytest
 
+from app.config import load_config
 from app.tools import NEEDS_APPROVAL
 from app.tools import logistics
 from app.tools import mock_services as mock
 from app.tools.data import load_orders, load_pincodes
 from app.tools.logistics import book_reverse_pickup, next_working_day
-from app.tools.messaging import MAX_ATTEMPTS, confirm_cod_order
+from app.tools.messaging import confirm_cod_order
 from app.tools.photos import analyze_return_photo
 from app.tools.shopify import update_order_status
 
@@ -66,11 +67,12 @@ def test_cod_confirmation_skips_prepaid_orders():
 
 
 def test_cod_confirmation_stops_after_max_attempts():
-    for _ in range(MAX_ATTEMPTS):
+    max_attempts = load_config()["cod_max_attempts"]
+    for _ in range(max_attempts):
         assert call(confirm_cod_order, order_id=COD_PLACED["order_id"])["status"] == "sent"
     result = call(confirm_cod_order, order_id=COD_PLACED["order_id"])
     assert result["status"] == "blocked"
-    assert len(mock.SENT_MESSAGES) == MAX_ATTEMPTS
+    assert len(mock.SENT_MESSAGES) == max_attempts
 
 
 def test_cod_confirmation_missing_order_fails_cleanly():

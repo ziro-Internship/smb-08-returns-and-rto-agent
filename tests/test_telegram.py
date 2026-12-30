@@ -221,7 +221,7 @@ def test_webhook_answers_the_customer(client, sent):
     headers = {"X-Telegram-Bot-Api-Secret-Token": "test-secret"}
     response = client.post("/webhook", json=UPDATE, headers=headers)
     assert response.status_code == 200
-    assert "Returns assistant" in texts_to(sent, CUSTOMER)[-1]
+    assert "returns assistant of Demo Fashion Store" in texts_to(sent, CUSTOMER)[-1]
 
 
 def test_webhook_refuses_a_wrong_secret(client, sent):

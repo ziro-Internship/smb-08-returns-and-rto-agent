@@ -10,7 +10,7 @@ Files live in `data/` and are created on Day 4 by `scripts/generate_data.py`: ta
 |---|---|---|---|
 | `orders` | `data/orders.csv` | one customer order | both jobs: look up order, find new COD orders |
 | `return_requests` | `data/return_requests.csv` | one return or exchange request | job 1: returns |
-| `return_policy` | `data/return_policy.json` | one product category's rules | job 1: eligibility check |
+| `return_policy` | `data/return_policy.json` | one product category's rules | used to make the demo data. Since Day 17 the agent reads `config/client.yaml` |
 | `cod_confirmations` | `data/cod_confirmations.csv` | one COD confirmation attempt | job 2: COD confirmation |
 | `pincodes` | `data/pincodes.csv` | one Indian pincode | address check, reverse pickup, city tier |
 | `customer_messages` | `data/customer_messages.csv` | one sample customer chat message | testing and evals (Day 14) |
