@@ -1,5 +1,7 @@
 # Agent design (Day 5)
 
+> This is the first plan. A few names and steps changed while building. The diagram of the finished agent is in [README.md](README.md).
+
 ## Design idea in one paragraph
 
 The agent is a **fixed workflow with an LLM at the edges**, not a free-running LLM that decides what to do next.
